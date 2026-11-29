@@ -13,7 +13,9 @@ set -euo pipefail
 #   1. Direct URL (FACEBOOK_APK_URL) if provided.
 #   2. GitHub Release stock bundle cache (apk-cache-facebook-<version>) for instant 2s builds.
 #   3. Uptodown Playwright fetcher with Xvfb and Turnstile handling (with retry backoff).
-#   4. APKPure catalog API / APKMirror mirror fallback.
+#   4. APKPure catalog API / APKMirror mirror fallback (scripted download, then
+#      Playwright browser download — APKMirror Cloudflare-challenges scripted
+#      requests with HTTP 403, but a real Chromium session passes it).
 # Once fetched, the stock bundle is cached to the GitHub Release for instant future runs.
 
 build_log=".cache/hushfacebook-build.log"
@@ -272,6 +274,22 @@ for version_code in $version_codes; do
         --type bundle 2>/dev/null)"; then
         break
       fi
+      echo "Scripted APKMirror download failed for org $org (Cloudflare challenge); trying Playwright browser download..."
+      if download_result="$(python scripts/fetch_apkmirror_playwright.py \
+        --app-name Facebook \
+        --package-name com.facebook.katana \
+        --org "$org" \
+        --repo facebook \
+        --slug facebook \
+        --out-dir ".cache/hushfacebook-apkmirror-playwright-$version_code" \
+        --version "$compatible_version" \
+        --version-code "$version_code" \
+        --arch arm64-v8a \
+        --dpi any \
+        --type bundle 2>/dev/null)"; then
+        break
+      fi
+      download_result=""
     done
   fi
 
