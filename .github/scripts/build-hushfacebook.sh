@@ -16,7 +16,11 @@ set -euo pipefail
 #   4. APKPure catalog API / APKMirror mirror fallback (scripted download, then
 #      Playwright browser download — APKMirror Cloudflare-challenges scripted
 #      requests with HTTP 403, but a real Chromium session passes it).
-# Once fetched, the stock bundle is cached to the GitHub Release for instant future runs.
+# Once fetched, the stock bundle is cached to the versioned GitHub Release
+# (apk-cache-facebook-<version>) for instant future runs — right after the
+# download and BEFORE patching, so the bundle survives even if patching
+# fails. A workflow step ("Seed Facebook stock bundle to cache") re-seeds
+# it as a safety net if the build step is interrupted.
 
 build_log=".cache/hushfacebook-build.log"
 mkdir -p .cache input output
@@ -126,6 +130,37 @@ try_patch_downloaded_apk() {
   return 1
 }
 
+# Auto-seed: cache a freshly downloaded stock bundle in the versioned
+# GitHub Release (apk-cache-facebook-<version>) so the next run can use
+# Tier 2 instead of re-downloading it. Runs right AFTER a download and
+# BEFORE patching, so the bundle survives even if patching fails — that is
+# how 588 was lost: downloaded once, never cached, then no mirror could
+# supply it again. Also writes .cache/facebook-stock-bundle.env so the
+# workflow's "Seed Facebook stock bundle to cache" step can seed it as a
+# safety net if this function could not. Never fails the build.
+seed_stock_bundle() {
+  local bundle_path="$1"
+  if [ ! -f "$bundle_path" ] || [ "$(wc -c < "$bundle_path")" -le 10000000 ]; then
+    echo "Skipping cache seed: $bundle_path missing or too small."
+    return 0
+  fi
+  local ext="${bundle_path##*.}"
+  local cache_name="facebook-$compatible_version-arm64-v8a.${ext}"
+  printf 'SEED_BUNDLE=%s\nSEED_VERSION=%s\n' "$bundle_path" "$compatible_version" > .cache/facebook-stock-bundle.env || true
+  if [ -z "${GITHUB_TOKEN:-}" ]; then
+    echo "Skipping cache seed upload: no GITHUB_TOKEN (bundle recorded for the workflow step)."
+    return 0
+  fi
+  echo "Seeding stock bundle to cache release $cache_release_tag ($cache_name)..."
+  if ! gh release view "$cache_release_tag" >/dev/null 2>&1; then
+    gh release create "$cache_release_tag" --title "$cache_release_tag" --notes "Stock Facebook $compatible_version bundle cache for HushFacebook builds." >/dev/null 2>&1 || true
+  fi
+  cp "$bundle_path" "$cache_name" || return 0
+  gh release upload "$cache_release_tag" "$cache_name" --clobber >/dev/null 2>&1 || echo "Warning: failed to seed $cache_name to $cache_release_tag."
+  rm -f "$cache_name"
+  return 0
+}
+
 # Tier 1: Direct URL if provided
 if [ -n "${FACEBOOK_APK_URL:-}" ]; then
   echo "Downloading Facebook APK from direct URL: $FACEBOOK_APK_URL"
@@ -138,6 +173,7 @@ if [ -n "${FACEBOOK_APK_URL:-}" ]; then
   fi
   if curl -sSL -f -o "$dest_file" "$FACEBOOK_APK_URL"; then
     echo "Downloaded Facebook APK from direct URL: $dest_file"
+    seed_stock_bundle "$dest_file"
     rm -f input/facebook.apk.meta.json input/facebook.xapk.meta.json input/facebook.apkm.meta.json
     export FACEBOOK_APK="$dest_file"
     set +e
@@ -231,6 +267,7 @@ for attempt in 1 2 3 4; do
 done
 
 if [ -n "$downloaded_bundle" ] && [ -f "$downloaded_bundle" ]; then
+  seed_stock_bundle "$downloaded_bundle"
   if try_patch_downloaded_apk "$downloaded_bundle" "uptodown-$compatible_version"; then
     if [ -n "${GITHUB_TOKEN:-}" ]; then
       echo "Caching stock split bundle to hushfacebook-release for instant future builds..."
@@ -302,6 +339,7 @@ for version_code in $version_codes; do
   if [ -n "$download_result" ]; then
     apk_path="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).path)' "$download_result" 2>/dev/null || true)"
     if [ -f "$apk_path" ]; then
+      seed_stock_bundle "$apk_path"
       if try_patch_downloaded_apk "$apk_path" "$version_code"; then
         if [ -n "${GITHUB_TOKEN:-}" ]; then
           echo "Caching stock split bundle to hushfacebook-release for instant future builds..."
