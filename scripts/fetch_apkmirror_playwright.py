@@ -22,6 +22,12 @@ beautifulsoup4 (both already used by the existing downloaders) are needed.
 Playwright + Chromium are installed by .github/workflows/build-hushfacebook.yml
 ("Install browser tooling for Facebook scraper") before the build step runs.
 
+Progress goes to stderr (the build script saves it and prints the tail on
+failure); stdout carries only the final JSON, so it stays parseable. Each
+invocation has a 5-minute overall budget and each page load is capped at
+60 seconds, so a stuck Cloudflare challenge fails fast instead of
+retrying silently for half an hour.
+
 Usage: fetch_apkmirror_playwright.py --app-name Facebook \
     --package-name com.facebook.katana --org meta-platforms-inc --repo facebook \
     --slug facebook --out-dir .cache/hushfacebook-apkmirror-707615136 \
@@ -55,9 +61,24 @@ from apkmirror_download import (  # noqa: E402
 
 CHALLENGE_MARKERS = ("Just a moment...", "Enable JavaScript and cookies to continue")
 
+# Fail fast: one Playwright invocation gets at most 5 minutes total. Run #29
+# spent ~37 minutes silently retrying APKMirror pages because each page load
+# retried for up to 3 minutes and the build script discarded stderr, so the
+# workflow log showed nothing until the run failed.
+PLAYWRIGHT_BUDGET_SECONDS = 300
+
+_START = time.time()
+
 
 def log(*a):
-    print(*a, file=sys.stderr, flush=True)
+    print(f"[{time.time() - _START:6.0f}s]", *a, file=sys.stderr, flush=True)
+
+
+def _check_budget(deadline, stage):
+    if time.time() > deadline:
+        raise RuntimeError(
+            f"Playwright APKMirror download exceeded its {PLAYWRIGHT_BUDGET_SECONDS // 60}-minute budget at: {stage}"
+        )
 
 
 def _launch_browser(p):
@@ -75,22 +96,24 @@ def _launch_browser(p):
     return browser
 
 
-def _wait_for_page(page, url, selector, timeout=120000):
+def _wait_for_page(page, url, selector, timeout=30000):
     """Load a page and wait out any Cloudflare challenge.
 
     APKMirror's challenge page has neither the variants table nor a download
     button, so waiting for a content selector (instead of a fixed sleep) both
-    proves the challenge passed and fails fast when it did not.
+    proves the challenge passed and fails fast when it did not. Capped at
+    60 seconds per page: a challenge that has not cleared by then is not
+    going to clear in this session, and retrying longer only burns CI time.
     """
-    deadline = time.time() + 180
+    deadline = time.time() + 60
     last_err = None
     while time.time() < deadline:
         try:
-            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
         except Exception as e:  # noqa: BLE001 - timeouts happen on challenge pages
             last_err = e
             log(f"goto {url} failed ({e}); retrying")
-            time.sleep(5)
+            time.sleep(2)
             continue
         if any(m in page.content() for m in CHALLENGE_MARKERS):
             log("Cloudflare challenge page shown; waiting for it to clear...")
@@ -100,7 +123,7 @@ def _wait_for_page(page, url, selector, timeout=120000):
             except Exception as e:  # noqa: BLE001
                 last_err = e
                 log(f"challenge did not clear ({e}); reloading")
-                time.sleep(5)
+                time.sleep(2)
                 continue
         try:
             page.wait_for_selector(selector, timeout=30000)
@@ -108,7 +131,7 @@ def _wait_for_page(page, url, selector, timeout=120000):
         except Exception as e:  # noqa: BLE001
             last_err = e
             log(f"selector {selector} not found on {url} ({e}); reloading")
-            time.sleep(5)
+            time.sleep(2)
     raise RuntimeError(f"APKMirror page did not load usable content: {url} ({last_err})")
 
 
@@ -135,10 +158,10 @@ def _version_page_url(page, org, repo, requested, slug):
             flags=re.IGNORECASE,
         )
         release_slug = slug or repo
+        # Only this org's URLs: build-hushfacebook.sh already loops over both
+        # orgs and calls this script once per org, so trying both here would
+        # double the work (and the retry time) on every failure.
         candidate_orgs = [org]
-        other = "facebook-2" if org == "meta-platforms-inc" else "meta-platforms-inc"
-        if other not in candidate_orgs:
-            candidate_orgs.append(other)
         dots_to_dashes = requested_clean.replace(".", "-")
         urls = []
         for c_org in candidate_orgs:
@@ -147,8 +170,9 @@ def _version_page_url(page, org, repo, requested, slug):
                 f"{BASE_URL}/apk/{c_org}/{repo}/{release_slug}-{dots_to_dashes}/",
             ])
         for url in urls:
+            log(f"trying version page candidate: {url}")
             try:
-                _wait_for_page(page, url, ".variants-table", timeout=60000)
+                _wait_for_page(page, url, ".variants-table", timeout=30000)
                 return {"name": requested_clean, "url": url}
             except Exception as e:  # noqa: BLE001 - try the next candidate URL
                 log(f"version page candidate unavailable: {url} ({e})")
@@ -295,9 +319,16 @@ def main() -> int:
 
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + PLAYWRIGHT_BUDGET_SECONDS
+    log(
+        f"Playwright APKMirror: org={args.org} version={args.version} "
+        f"code={args.version_code or 'any'} arch={args.arch} "
+        f"budget={PLAYWRIGHT_BUDGET_SECONDS}s"
+    )
 
     with sync_playwright() as p:
         browser = _launch_browser(p)
+        log("browser launched")
         context = browser.new_context(
             locale="en-US",
             viewport={"width": 1920, "height": 1080},
@@ -310,13 +341,16 @@ def main() -> int:
 
         version_page = _version_page_url(page, args.org, args.repo, args.version, args.slug)
         log(f"version page: {version_page['url']}")
+        _check_budget(deadline, "version page resolved")
         variants = _select_variants(page, version_page, args)
         log(f"selected {len(variants)} variant(s) for code {args.version_code or 'any'}")
+        _check_budget(deadline, "variants selected")
 
         if len(variants) == 1:
             variant = variants[0]
             filename = args.out_file or f"{args.repo}-{variant['version']}.apk"
             path = out_dir / filename
+            log(f"downloading single variant {variant['arch']} {variant['dpi']}")
             _download_variant(page, variant, path)
             download_url = variant["url"]
             print(json.dumps(metadata_for_single_variant(args, version_page, variant, download_url, download_url, path)))
@@ -334,6 +368,8 @@ def main() -> int:
             tmp_dir = Path(tmp)
             downloaded = []
             for index, variant in enumerate(variants, start=1):
+                _check_budget(deadline, f"variant {index}/{len(variants)} download")
+                log(f"downloading variant {index}/{len(variants)}: {variant['arch']} {variant['dpi']}")
                 variant_path = tmp_dir / f"{index:02d}-{variant['arch']}-{variant['dpi']}.apkm"
                 _download_variant(page, variant, variant_path)
                 downloaded.append({
