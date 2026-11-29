@@ -277,6 +277,49 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash .github/scripts/build-hushfacebook.sh
 
+      - name: Seed Facebook stock bundle to cache
+        if: ${{ always() && contains(inputs.targets, 'facebook') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Safety net for auto-seeding: if the build downloaded a stock
+          # Facebook bundle but patching failed (or the build step was
+          # interrupted), cache it anyway in the versioned release
+          # (apk-cache-facebook-<version>) so the next run hits Tier 2
+          # instead of re-downloading it. The build script already seeds
+          # right after download; this step covers the cases where it
+          # could not. Uploading with --clobber makes it idempotent.
+          bundle=""
+          version=""
+          if [ -f .cache/facebook-stock-bundle.env ]; then
+            # shellcheck disable=SC1091
+            . .cache/facebook-stock-bundle.env
+            bundle="${SEED_BUNDLE:-}"
+            version="${SEED_VERSION:-}"
+          fi
+          if [ -z "$bundle" ] || [ ! -f "$bundle" ]; then
+            bundle="$(find .cache -maxdepth 3 -type f \( -name 'facebook-*.xapk' -o -name 'facebook-*.apkm' -o -name 'facebook-*.apk' \) -size +10M -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+          fi
+          if [ -z "$bundle" ] || [ ! -f "$bundle" ]; then
+            echo "No stock Facebook bundle found to seed."
+            exit 0
+          fi
+          if [ -z "$version" ]; then
+            version="$(basename "$bundle" | sed -E 's/^facebook-([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
+          fi
+          case "$version" in
+            [0-9]*.[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "Could not determine Facebook version from $bundle; skipping seed."; exit 0 ;;
+          esac
+          tag="apk-cache-facebook-$version"
+          ext="${bundle##*.}"
+          cache_name="facebook-$version-arm64-v8a.$ext"
+          echo "Seeding $bundle to cache release $tag as $cache_name..."
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "Stock Facebook $version bundle cache for HushFacebook builds." >/dev/null 2>&1 || true
+          cp "$bundle" "$cache_name"
+          gh release upload "$tag" "$cache_name" --clobber || echo "Warning: failed to seed $cache_name to $tag."
+          rm -f "$cache_name"
+
       - name: Download HushMessenger tools
         if: contains(inputs.targets, 'messenger')
         env:
