@@ -403,6 +403,35 @@ function compatibleVersionsFromEntry(entry) {
   return [];
 }
 
+function canonicalVersion(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[-_.](release|prod|stable|beta|alpha|final)(?:[._-]\d+)?/g, "")
+    .replace(/[^0-9.]/g, "")
+    .replace(/\.+$/, "");
+}
+
+function patchSupportsPackageVersion(patch, packageName, version) {
+  const entries = compatiblePackageEntries(patch, packageName);
+  if (!entries.length) return null;
+
+  const requested = canonicalVersion(version);
+  return entries.some((entry) => compatibleVersionsFromEntry(entry)
+    .some((candidate) => canonicalVersion(candidate) === requested));
+}
+
+function incompatiblePatchNames(patchesListPath, packageName, version) {
+  try {
+    const list = JSON.parse(readFileSync(patchesListPath, "utf8"));
+    return (list.patches || [])
+      .filter((patch) => patch?.name && patchSupportsPackageVersion(patch, packageName, version) === false)
+      .map((patch) => patch.name);
+  } catch (error) {
+    console.warn(`Could not determine version-specific patch disables: ${error.message}`);
+    return [];
+  }
+}
+
 function resolveConfiguredVersion(app, patchesListPath) {
   if (app.requestedVersion) {
     console.log(`Using user-requested version: ${app.requestedVersion}`);
@@ -618,12 +647,37 @@ async function build() {
     }
 
     if (app.id === "twitter") {
-      patchArgs.push("--enable", "Bring back twitter");
+      let bringBackTwitterCompatible = null;
+      try {
+        const patchesList = JSON.parse(readFileSync(tools.patchesList, "utf8"));
+        const bringBackTwitter = (patchesList.patches || []).find((patch) => patch?.name === "Bring back twitter");
+        bringBackTwitterCompatible = bringBackTwitter
+          ? patchSupportsPackageVersion(bringBackTwitter, app.packageName, version)
+          : null;
+      } catch (error) {
+        console.warn(`Could not inspect Bring back twitter compatibility: ${error.message}`);
+      }
+
+      if (bringBackTwitterCompatible !== false) {
+        patchArgs.push("--enable", "Bring back twitter");
+      } else {
+        console.log(`Skipping Bring back twitter: it is incompatible with Twitter ${version}.`);
+      }
     }
 
     if (app.options && existsSync(app.options)) {
       console.log(`Using options file: ${app.options}`);
       patchArgs.push("--options-file", app.options);
+    }
+
+    if (app.id === "twitter") {
+      const incompatible = incompatiblePatchNames(tools.patchesList, app.packageName, version);
+      if (incompatible.length) {
+        console.log(`Disabling ${incompatible.length} Twitter patches incompatible with ${version}.`);
+        for (const patchName of incompatible) {
+          patchArgs.push("--disable", patchName);
+        }
+      }
     }
 
     patchArgs.push(
