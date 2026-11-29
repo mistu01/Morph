@@ -555,6 +555,25 @@ async function build() {
       throw new Error(`Failed to download ${app.label} APK/APKM/XAPK from APKMirror, APKPure web, and APKPure apkeep.`);
     }
 
+    // Never patch a silently substituted "latest" package. Some mirrors
+    // normalize release/prod suffixes and may return a different build when
+    // the requested version is unavailable; that package is not compatible
+    // with the Piko patch catalog and must not reach a release.
+    if (!hasCustomGoogleDriveInput) {
+      const inputMetadata = readCustomInputMetadata(app, actualInputPath);
+      const canonicalVersion = (value) => String(value || "")
+        .toLowerCase()
+        .replace(/[-_.](release|prod|stable|beta|alpha|final)(?:[._-]\d+)?/g, "")
+        .replace(/[^0-9.]/g, "")
+        .replace(/\.+$/, "");
+      if (inputMetadata.packageName && inputMetadata.packageName !== app.packageName) {
+        throw new Error(`${app.label}: mirror returned package ${inputMetadata.packageName}, expected ${app.packageName}.`);
+      }
+      if (inputMetadata.version && canonicalVersion(inputMetadata.version) !== canonicalVersion(version)) {
+        throw new Error(`${app.label}: mirror returned version ${inputMetadata.version}, expected ${version}. Refusing to patch an incompatible APK.`);
+      }
+    }
+
     console.log(`Using input file: ${actualInputPath}`);
 
     // 3. Patch the APK

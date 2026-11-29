@@ -260,7 +260,6 @@ jobs:
 
       - name: Build patched Facebook APK
         if: contains(inputs.targets, 'facebook')
-        continue-on-error: true
         env:
           BUILD_TARGETS: facebook
           MORPHE_CLI_VERSION: ${{ inputs.cli_version }}
@@ -364,6 +363,30 @@ jobs:
           MORPHE_EXTRA_ARGS_JSON: ${{ env.MORPHE_INSTAGRAM_EXTRA_ARGS_JSON }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/hushfacebook-builder.mjs build
+
+      - name: Require requested Hush release outputs
+        if: ${{ inputs.create_release }}
+        env:
+          BUILD_TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          missing=0
+          IFS=',' read -ra targets <<< "$BUILD_TARGETS"
+          for target in "${targets[@]}"; do
+            target="${target//[[:space:]]/}"
+            case "$target" in
+              facebook) pattern='facebook-*-patched.apk' ;;
+              messenger) pattern='messenger-*-patched.apk' ;;
+              threads) pattern='threads-*-patched.apk' ;;
+              instagram|hushgram) pattern='instagram-*-patched.apk' ;;
+              *) continue ;;
+            esac
+            if ! find output -maxdepth 1 -type f -name "$pattern" -size +1M -print -quit | grep -q .; then
+              echo "::error::Requested Hush target '$target' has no usable patched APK; refusing to publish a partial release."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then exit 1; fi
 
       - name: Validate release outputs
         if: ${{ inputs.create_release || inputs.upload_artifact }}

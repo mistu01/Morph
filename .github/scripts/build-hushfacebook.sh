@@ -238,7 +238,34 @@ if [ -n "$downloaded_bundle" ] && [ -f "$downloaded_bundle" ]; then
   fi
 fi
 
-# Tier 4: Fallback mirror lookups (APKPure catalog API & APKMirror)
+# Tier 4: APKCombo exact-version fallback. APKCombo is a separate catalog/CDN
+# and often has the arm64 bundle after Uptodown/APKPure stop listing a new
+# Facebook build. Keep this version-pinned: HushFacebook requires an exact
+# compatible version code, so a name-only latest fallback would be unsafe.
+apkcombo_dir=".cache/hushfacebook-apkcombo"
+rm -rf "$apkcombo_dir"
+mkdir -p "$apkcombo_dir"
+echo "Trying APKCombo for exact Facebook version $compatible_version and arm64-v8a."
+if npm install --no-save --ignore-scripts @nirewen/apkcombo-downloader@1.0.3; then
+  if apkcombo_result="$(node scripts/apkcombo_download.mjs "$compatible_version" "$apkcombo_dir" "facebook" "com.facebook.katana" "Facebook")"; then
+    apkcombo_apk="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).path)' "$apkcombo_result" 2>/dev/null || true)"
+    if [ -f "$apkcombo_apk" ]; then
+      if try_patch_downloaded_apk "$apkcombo_apk" "apkcombo-$compatible_version"; then
+        echo "Facebook successfully built from the exact APKCombo version."
+        exit 0
+      fi
+      echo "APKCombo returned a Facebook bundle that failed HushFacebook compatibility checks."
+    else
+      echo "APKCombo reported a Facebook path that does not exist: $apkcombo_apk"
+    fi
+  else
+    echo "APKCombo could not download Facebook $compatible_version for arm64-v8a."
+  fi
+else
+  echo "Could not install the pinned APKCombo downloader; continuing to other mirrors."
+fi
+
+# Tier 5: Fallback mirror lookups (APKPure catalog API & APKMirror)
 echo "Uptodown fetcher did not complete; checking APKPure catalog API & APKMirror..."
 for version_code in $version_codes; do
   echo "Trying APKPure catalog API for Facebook $compatible_version (code $version_code)..."

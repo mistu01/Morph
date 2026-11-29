@@ -330,6 +330,28 @@ jobs:
             cat output/build-summary.md >> release-notes.md
           fi
 
+      - name: Require requested Piko release outputs
+        if: ${{ inputs.create_release }}
+        env:
+          BUILD_TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          missing=0
+          IFS=',' read -ra targets <<< "$BUILD_TARGETS"
+          for target in "${targets[@]}"; do
+            target="${target//[[:space:]]/}"
+            case "$target" in
+              twitter) pattern='twitter-*-patched.apk' ;;
+              instagram) pattern='instagram-*-patched.apk' ;;
+              *) continue ;;
+            esac
+            if ! find output -maxdepth 1 -type f -name "$pattern" -size +1M -print -quit | grep -q .; then
+              echo "::error::Requested Piko target '$target' has no usable patched APK; refusing to publish a partial release."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then exit 1; fi
+
       - name: Create GitHub Release
         if: ${{ inputs.create_release }}
         env:

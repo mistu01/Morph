@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Download a specific Facebook Messenger version from APKCombo.
-// Tries both APK and XAPK (bundle) formats: Messenger is published as an
-// XAPK bundle for recent builds, and the APK-only lookup crashes inside the
-// downloader when no APK variant exists.
+// Download a specific app version from APKCombo.
+// Tries both APK and bundle formats because Meta apps are commonly published
+// as split bundles and APKCombo may reject an APK-only lookup when no APK
+// variant exists.
 
 import { resolve } from "node:path";
 import { APKComboDownloader } from "@nirewen/apkcombo-downloader";
 
-const [version, outDir] = process.argv.slice(2);
+const [version, outDir, org = "facebook-messenger", repo = "com.facebook.orca", label = "Messenger"] = process.argv.slice(2);
 if (!version || !outDir) {
-  console.error("Usage: node scripts/apkcombo_download.mjs <version> <out-dir>");
+  console.error("Usage: node scripts/apkcombo_download.mjs <version> <out-dir> [org] [repo] [label]");
   process.exit(2);
 }
 
@@ -21,7 +21,7 @@ for (const type of ["bundle", "apk"]) {
   try {
     console.error(`Trying APKCombo ${type} download for ${version}...`);
     const result = await APKComboDownloader.download(
-      { org: "facebook-messenger", repo: "com.facebook.orca" },
+      { org, repo },
       {
         version,
         arch: "arm64-v8a",
@@ -35,9 +35,9 @@ for (const type of ["bundle", "apk"]) {
     process.exit(0);
   } catch (error) {
     lastError = error;
-    console.error(`APKCombo ${type} download failed: ${error.message}`);
+    console.error(`APKCombo ${type} download failed for ${label}: ${error.message}`);
   }
 }
 
-console.error(`APKCombo could not download Messenger ${version} in any supported format.`);
+console.error(`APKCombo could not download ${label} ${version} in any supported format.`);
 process.exit(1);
