@@ -608,6 +608,32 @@ async function build() {
     // 3. Patch the APK
     const temporaryFilesPath = join(paths.tmp, app.id);
     mkdirSync(temporaryFilesPath, { recursive: true });
+    let optionsFilePath = app.options;
+    let incompatibleTwitterPatches = [];
+
+    if (app.id === "twitter") {
+      incompatibleTwitterPatches = incompatiblePatchNames(tools.patchesList, app.packageName, version);
+      if (incompatibleTwitterPatches.length && app.options && existsSync(app.options)) {
+        try {
+          const options = JSON.parse(readFileSync(app.options, "utf8"));
+          for (const bundle of Array.isArray(options) ? options : [options]) {
+            for (const patchName of incompatibleTwitterPatches) {
+              const patch = bundle?.patches?.[patchName];
+              if (patch && typeof patch === "object") {
+                patch.enabled = false;
+              } else if (bundle?.patches && Object.prototype.hasOwnProperty.call(bundle.patches, patchName)) {
+                bundle.patches[patchName] = false;
+              }
+            }
+          }
+          optionsFilePath = join(temporaryFilesPath, "twitter-options-compatible.json");
+          writeFileSync(optionsFilePath, JSON.stringify(options, null, 2));
+          console.log(`Using version-filtered Twitter options: ${optionsFilePath}`);
+        } catch (error) {
+          console.warn(`Could not create version-filtered Twitter options: ${error.message}`);
+        }
+      }
+    }
 
     const patchArgs = [
       "-jar", tools.cli,
@@ -665,16 +691,15 @@ async function build() {
       }
     }
 
-    if (app.options && existsSync(app.options)) {
-      console.log(`Using options file: ${app.options}`);
-      patchArgs.push("--options-file", app.options);
+    if (optionsFilePath && existsSync(optionsFilePath)) {
+      console.log(`Using options file: ${optionsFilePath}`);
+      patchArgs.push("--options-file", optionsFilePath);
     }
 
     if (app.id === "twitter") {
-      const incompatible = incompatiblePatchNames(tools.patchesList, app.packageName, version);
-      if (incompatible.length) {
-        console.log(`Disabling ${incompatible.length} Twitter patches incompatible with ${version}.`);
-        for (const patchName of incompatible) {
+      if (incompatibleTwitterPatches.length) {
+        console.log(`Disabling ${incompatibleTwitterPatches.length} Twitter patches incompatible with ${version}.`);
+        for (const patchName of incompatibleTwitterPatches) {
           patchArgs.push("--disable", patchName);
         }
       }
