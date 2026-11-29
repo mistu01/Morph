@@ -275,6 +275,10 @@ for version_code in $version_codes; do
         break
       fi
       echo "Scripted APKMirror download failed for org $org (Cloudflare challenge); trying Playwright browser download..."
+      # Playwright logs to stderr; save it and show the tail on failure.
+      # Discarding it (2>/dev/null) is what made run #29 look hung for 37
+      # minutes — the script was retrying, but the log showed nothing.
+      playwright_log=".cache/playwright-apkmirror-$org.log"
       if download_result="$(python scripts/fetch_apkmirror_playwright.py \
         --app-name Facebook \
         --package-name com.facebook.katana \
@@ -286,9 +290,11 @@ for version_code in $version_codes; do
         --version-code "$version_code" \
         --arch arm64-v8a \
         --dpi any \
-        --type bundle 2>/dev/null)"; then
+        --type bundle 2>"$playwright_log")"; then
         break
       fi
+      echo "Playwright APKMirror download failed for org $org; last log lines:"
+      tail -n 40 "$playwright_log" 2>/dev/null || true
       download_result=""
     done
   fi
