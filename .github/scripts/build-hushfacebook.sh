@@ -12,8 +12,9 @@ set -euo pipefail
 # This script resolves the Android 11+ variant through a multi-tier fallback:
 #   1. Direct URL (FACEBOOK_APK_URL) if provided.
 #   2. GitHub Release stock bundle cache (apk-cache-facebook-<version>) for instant 2s builds.
-#   3. Uptodown Playwright fetcher with Xvfb and Turnstile handling (with retry backoff).
-#   4. APKPure catalog API / APKMirror mirror fallback.
+#   3. Google Play delivery API exact-code recovery (authoritative source).
+#   4. Uptodown Playwright fetcher with Xvfb and Turnstile handling (with retry backoff).
+#   5. APKPure catalog API / APKMirror mirror fallback.
 # Once fetched, the stock bundle is cached to the GitHub Release for instant future runs.
 
 build_log=".cache/hushfacebook-build.log"
@@ -167,7 +168,41 @@ if gh release download "hushfacebook-release" -p "facebook-$compatible_version*.
   fi
 fi
 
-# Tier 3: Uptodown Playwright fetcher (fetches exact Android 11+ variant with backoff retries)
+# Tier 3: Google Play delivery recovery. This is the authoritative source for
+# the exact version code and avoids the nearby-code problem seen on mirrors.
+googleplay_dir=".cache/facebook-googleplay-$compatible_version"
+rm -rf "$googleplay_dir"
+mkdir -p "$googleplay_dir"
+echo "Trying Google Play delivery for exact Facebook $compatible_version ($version_codes)."
+if googleplay_result="$(python scripts/googleplay_download.py \
+  --package-name com.facebook.katana \
+  --version "$compatible_version" \
+  --version-code "$version_codes" \
+  --arch arm64-v8a \
+  --out-dir "$googleplay_dir")"; then
+  googleplay_apk="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).path)' "$googleplay_result" 2>/dev/null || true)"
+  if [ -f "$googleplay_apk" ] && try_patch_downloaded_apk "$googleplay_apk" "googleplay-$compatible_version"; then
+    if [ -n "${GITHUB_TOKEN:-}" ]; then
+      cache_asset="facebook-$compatible_version-arm64-v8a.xapk"
+      cp "$googleplay_apk" "$cache_asset"
+      if gh release view "$cache_release_tag" >/dev/null 2>&1; then
+        gh release upload "$cache_release_tag" "$cache_asset" --clobber >/dev/null 2>&1 || true
+      else
+        gh release create "$cache_release_tag" "$cache_asset" \
+          --title "Facebook $compatible_version stock cache" \
+          --notes "Verified Google Play arm64-v8a stock bundle for Facebook $compatible_version (version code $version_codes)." \
+          --prerelease >/dev/null 2>&1 || true
+      fi
+      rm -f "$cache_asset"
+    fi
+    exit 0
+  fi
+  echo "Google Play returned the exact code but the HushFacebook patch failed; continuing to other sources."
+else
+  echo "Google Play exact-code recovery was unavailable; continuing to other mirrors."
+fi
+
+# Tier 4: Uptodown Playwright fetcher (fetches exact Android 11+ variant with backoff retries)
 echo "Resolving Android 11+ variant for Facebook $compatible_version via Uptodown Playwright fetcher..."
 uptodown_dir=".cache/facebook-uptodown-$compatible_version"
 mkdir -p "$uptodown_dir"
@@ -238,7 +273,7 @@ if [ -n "$downloaded_bundle" ] && [ -f "$downloaded_bundle" ]; then
   fi
 fi
 
-# Tier 4: APKCombo exact-version fallback. APKCombo is a separate catalog/CDN
+# Tier 5: APKCombo exact-version fallback. APKCombo is a separate catalog/CDN
 # and often has the arm64 bundle after Uptodown/APKPure stop listing a new
 # Facebook build. Keep this version-pinned: HushFacebook requires an exact
 # compatible version code, so a name-only latest fallback would be unsafe.
@@ -265,7 +300,7 @@ else
   echo "Could not install the pinned APKCombo downloader; continuing to other mirrors."
 fi
 
-# Tier 5: Fallback mirror lookups (APKPure catalog API & APKMirror)
+# Tier 6: Fallback mirror lookups (APKPure catalog API & APKMirror)
 echo "Uptodown fetcher did not complete; checking APKPure catalog API & APKMirror..."
 for version_code in $version_codes; do
   echo "Trying APKPure catalog API for Facebook $compatible_version (code $version_code)..."
