@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-09-29T05:22:42.984448941Z",
-            "updated_at": "2026-11-30T05:53:02.294358641Z",
+            "updated_at": "2026-12-01T13:58:13.799607633Z",
             "source": "patches.mpp",
-            "sha256": "5775c565323bd6e4464132f71c05ea34e6eae7fdef2ea4a986957ee5400999bd"
+            "sha256": "da44bf7c3781d7d839795b2c2f1cb235651f36bec37fe3c7b10936aa86410dcf"
         },
         "patches": {
             "Clone install under another package name": {
@@ -76,10 +76,16 @@
             "Bigger chat preview": {
                 "enabled": true
             },
+            "Keep taps in the chat preview": {
+                "enabled": true
+            },
             "Pin more chats": {
                 "enabled": true
             },
             "Hide chosen chats": {
+                "enabled": true
+            },
+            "Scheduled messages": {
                 "enabled": true
             },
             "Special contacts": {
@@ -89,6 +95,15 @@
                 "enabled": true
             },
             "Hide profile menu items": {
+                "enabled": true
+            },
+            "Show Remove contact": {
+                "enabled": true
+            },
+            "Hide Customize": {
+                "enabled": true
+            },
+            "Select all chats": {
                 "enabled": true
             },
             "Hide Facebook shortcuts": {
@@ -115,6 +130,9 @@
             "Show Instants tab": {
                 "enabled": true
             },
+            "Show Menu tab": {
+                "enabled": true
+            },
             "Hide Notifications tab": {
                 "enabled": true
             },
@@ -137,6 +155,9 @@
                 "enabled": true
             },
             "Swipe between tabs": {
+                "enabled": true
+            },
+            "See-through tab bar": {
                 "enabled": true
             },
             "Hold stories at the end": {
@@ -199,6 +220,9 @@
             "Customize message actions": {
                 "enabled": true
             },
+            "Unsend several messages": {
+                "enabled": true
+            },
             "Put your words above the photo": {
                 "enabled": true
             },
@@ -250,7 +274,13 @@
             "Hide call buttons": {
                 "enabled": true
             },
+            "Hide Add friend": {
+                "enabled": true
+            },
             "Ask before a call": {
+                "enabled": true
+            },
+            "Hide games in calls": {
                 "enabled": true
             },
             "Use the phone's camera app": {
@@ -310,6 +340,9 @@
             "Mark chats read on this phone": {
                 "enabled": true
             },
+            "Mark as read stays on this phone": {
+                "enabled": true
+            },
             "Mark as read button": {
                 "enabled": true
             },
@@ -331,6 +364,9 @@
             "Sound in the open chat": {
                 "enabled": true
             },
+            "Your own chat sounds": {
+                "enabled": true
+            },
             "Square profile pictures": {
                 "enabled": true
             },
@@ -343,6 +379,12 @@
             "Hide recent reels in search": {
                 "enabled": true
             },
+            "Hide people you don't know in search": {
+                "enabled": true
+            },
+            "Ask before messaging people you don't know": {
+                "enabled": true
+            },
             "Block Meta AI chats": {
                 "enabled": true
             },
@@ -353,6 +395,9 @@
                 "enabled": true
             },
             "Your own home header": {
+                "enabled": true
+            },
+            "Hide the new message button": {
                 "enabled": true
             },
             "Use your own font": {
@@ -368,6 +413,9 @@
                 "enabled": true
             },
             "Screen refresh rate": {
+                "enabled": true
+            },
+            "Smaller stories row": {
                 "enabled": true
             },
             "View stories anonymously": {
