@@ -158,9 +158,9 @@
     {
         "meta": {
             "created_at": "2026-06-27T13:53:26.727410800Z",
-            "updated_at": "2026-12-03T23:27:13.417308348Z",
+            "updated_at": "2026-12-04T09:43:55.323253006Z",
             "source": "patches.mpp",
-            "sha256": "880d559a3a09846d729b6801638c84a7de446918198d590fa557b68c27a17cd2"
+            "sha256": "e9add83341dca919f32dc565a52aadbec3abd55cea47745bdc0f7e84a49a0412"
         },
         "patches": {
             "Clone app": {
@@ -192,10 +192,16 @@
             "Disable audio ducking": {
                 "enabled": true
             },
+            "No automatic mix": {
+                "enabled": true
+            },
             "Crossfade": {
                 "enabled": true
             },
             "Remove viewer discretion dialog": {
+                "enabled": true
+            },
+            "Discord Rich Presence": {
                 "enabled": true
             },
             "Disable dislike redirection": {
@@ -344,6 +350,9 @@
             "Media notification controls": {
                 "enabled": true
             },
+            "Open other music player links": {
+                "enabled": false
+            },
             "PoToken provider": {
                 "enabled": true
             },
@@ -376,6 +385,9 @@
             },
             "Skip silence": {
                 "enabled": true
+            },
+            "Smart loudness control": {
+                "enabled": false
             },
             "Video effects": {
                 "enabled": true

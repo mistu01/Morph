@@ -88,9 +88,9 @@
     {
         "meta": {
             "created_at": "2026-06-23T20:14:18.557516300Z",
-            "updated_at": "2026-12-03T23:27:15.423253309Z",
+            "updated_at": "2026-12-04T09:43:57.761075726Z",
             "source": "patches.mpp",
-            "sha256": "880d559a3a09846d729b6801638c84a7de446918198d590fa557b68c27a17cd2"
+            "sha256": "e9add83341dca919f32dc565a52aadbec3abd55cea47745bdc0f7e84a49a0412"
         },
         "patches": {
             "Clone app": {
@@ -122,6 +122,9 @@
             "Custom font": {
                 "enabled": true
             },
+            "Finer text size": {
+                "enabled": true
+            },
             "Force system font": {
                 "enabled": true
             },
@@ -144,6 +147,9 @@
                 "enabled": true
             },
             "Disable bottom bar auto-hide": {
+                "enabled": true
+            },
+            "High-contrast navigation buttons": {
                 "enabled": true
             },
             "Custom branding name for Reddit": {
@@ -170,7 +176,16 @@
             "Hide community menu badge": {
                 "enabled": true
             },
+            "Content-type filter": {
+                "enabled": true
+            },
             "Copy text": {
+                "enabled": true
+            },
+            "Double-tap to upvote": {
+                "enabled": true
+            },
+            "Comment emoji reply": {
                 "enabled": true
             },
             "Keep feed position": {
@@ -185,7 +200,7 @@
             "Full width feed media": {
                 "enabled": true
             },
-            "Glass navigation bar": {
+            "Customize navigation bar": {
                 "enabled": true
             },
             "Always show Hide": {
@@ -245,6 +260,9 @@
             "Search hidden profiles": {
                 "enabled": true
             },
+            "Post quick buttons": {
+                "enabled": true
+            },
             "Hide Related Posts section": {
                 "enabled": true
             },
@@ -257,6 +275,9 @@
             "Hide Reddit search": {
                 "enabled": false
             },
+            "Custom Feeds sidebar row": {
+                "enabled": true
+            },
             "Hide sidebar components": {
                 "enabled": true
             },
@@ -266,16 +287,31 @@
             "Post side panel": {
                 "enabled": true
             },
+            "Immersive mode": {
+                "enabled": true
+            },
             "See-through status bar": {
                 "enabled": true
             },
             "Remove subreddit dialog": {
                 "enabled": true
             },
+            "Hide suspension banner": {
+                "enabled": true
+            },
             "Tablet grid feed": {
                 "enabled": true
             },
+            "Theme": {
+                "enabled": true
+            },
             "Hide Trending shelves": {
+                "enabled": true
+            },
+            "Video picture-in-picture": {
+                "enabled": true
+            },
+            "Default video quality": {
                 "enabled": true
             },
             "Hide Videos for you shelf": {
@@ -321,6 +357,15 @@
                 "enabled": true
             },
             "Open system share sheet": {
+                "enabled": true
+            },
+            "Disable trackers": {
+                "enabled": true
+            },
+            "Fix NSFW warnings and unintended reveals": {
+                "enabled": true
+            },
+            "Permanently disable NSFW content": {
                 "enabled": true
             }
         }

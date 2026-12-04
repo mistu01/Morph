@@ -271,9 +271,9 @@
     {
         "meta": {
             "created_at": "2026-06-27T13:53:19.597922Z",
-            "updated_at": "2026-12-03T23:27:09.727005387Z",
+            "updated_at": "2026-12-04T09:43:50.142717414Z",
             "source": "patches.mpp",
-            "sha256": "880d559a3a09846d729b6801638c84a7de446918198d590fa557b68c27a17cd2"
+            "sha256": "e9add83341dca919f32dc565a52aadbec3abd55cea47745bdc0f7e84a49a0412"
         },
         "patches": {
             "Clone app": {
@@ -306,6 +306,9 @@
                 "enabled": true
             },
             "Autoplay control": {
+                "enabled": true
+            },
+            "Casting": {
                 "enabled": true
             },
             "Channel search": {
@@ -350,6 +353,9 @@
             "Loop video": {
                 "enabled": true
             },
+            "Mark as watched": {
+                "enabled": true
+            },
             "On-the-go player": {
                 "enabled": true
             },
@@ -387,9 +393,6 @@
                 "enabled": true
             },
             "Seekbar": {
-                "enabled": true
-            },
-            "Skip live Shorts": {
                 "enabled": true
             },
             "Swipe controls": {
@@ -576,6 +579,9 @@
             "Open system share sheet": {
                 "enabled": true
             },
+            "Shorts action buttons": {
+                "enabled": true
+            },
             "Shorts autoplay": {
                 "enabled": true
             },
@@ -584,6 +590,9 @@
                 "options": {
                     "customIcons": null
                 }
+            },
+            "Enable Shorts scrolling in incognito": {
+                "enabled": true
             },
             "Disable Shorts resuming on startup": {
                 "enabled": true
@@ -636,6 +645,9 @@
             },
             "Open links externally": {
                 "enabled": true
+            },
+            "Open shared links": {
+                "enabled": false
             },
             "Media notification controls": {
                 "enabled": true
