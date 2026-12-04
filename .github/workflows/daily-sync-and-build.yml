@@ -155,7 +155,9 @@ jobs:
           # Query latest releases including betas / pre-releases
           morphe_latest="$(gh api repos/MorpheApp/morphe-patches/releases --jq '[.[] | select(.draft == false)][0].tag_name' 2>/dev/null || echo '')"
           piko_latest="$(gh api repos/crimera/piko/releases --jq '[.[] | select(.draft == false)][0].tag_name' 2>/dev/null || echo '')"
-          anddea_latest="$(gh api repos/anddea/revanced-patches/releases --jq '[.[] | select(.draft == false)][0].tag_name' 2>/dev/null || echo '')"
+          # Anddea v5+ migrated from Morphe .mpp bundles to Reseam. Keep the
+          # daily Morphe-based builder on the newest release it can consume.
+          anddea_latest="$(gh api repos/anddea/revanced-patches/releases --jq '[.[] | select(.draft == false) | select(any(.assets[]?; (.name | endswith(".mpp"))))][0].tag_name' 2>/dev/null || echo '')"
           devanced_latest="$(gh api repos/RookieEnough/De-Vanced/releases --jq '[.[] | select(.draft == false)][0].tag_name' 2>/dev/null || echo '')"
           hushfacebook_latest="$(gh api repos/SysAdminDoc/HushFacebook/releases --jq '[.[] | select(.draft == false)][0].tag_name' 2>/dev/null || echo '')"
           hushmessenger_latest="$(gh api repos/SysAdminDoc/HushMessenger/releases --jq '[.[] | select(.draft == false)][0].tag_name' 2>/dev/null || echo '')"
@@ -655,6 +657,7 @@ jobs:
     secrets: inherit
     with:
       release_tag: ${{ needs.check-and-update-configs.outputs.morphe_release_tag }}
+      cli_version: latest
       patches_version: ${{ needs.check-and-update-configs.outputs.morphe_tag || 'dev' }}
       targets: "youtube,youtube-music,reddit"
       youtube_abis: ${{ needs.check-and-update-configs.outputs.youtube_abis }}
@@ -692,6 +695,7 @@ jobs:
     secrets: inherit
     with:
       release_tag: ${{ needs.check-and-update-configs.outputs.anddea_release_tag }}
+      cli_version: latest
       patches_version: ${{ needs.check-and-update-configs.outputs.anddea_tag || 'dev' }}
       targets: "youtube,youtube-music"
       youtube_abis: ${{ needs.check-and-update-configs.outputs.youtube_abis }}
