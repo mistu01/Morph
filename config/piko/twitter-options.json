@@ -239,11 +239,174 @@
     {
         "meta": {
             "created_at": "2026-06-24T13:02:39.783544600Z",
-            "updated_at": "2026-12-04T09:44:02.462415762Z",
+            "updated_at": "2026-12-07T05:55:02.148905751Z",
             "source": "piko-patches.mpp",
-            "sha256": "dde8e119e2ab0d13f8245a63385581fc1a5eb8016d66f63c31ddd75f2729953b"
+            "sha256": "e6063385099855f92cc88214930a2e584f98a63ae316f07e38bfaeb7bf170b9c"
         },
         "patches": {
+            "NewX: Remove ads": {
+                "enabled": true
+            },
+            "NewX: Disable blur effects": {
+                "enabled": true
+            },
+            "NewX: Client-side bookmark folders": {
+                "enabled": true
+            },
+            "NewX: Restore Twitter branding": {
+                "enabled": false
+            },
+            "NewX: Browse tweet object": {
+                "enabled": false
+            },
+            "NewX: Open canonical URLs": {
+                "enabled": true
+            },
+            "NewX: Clone": {
+                "enabled": false,
+                "options": {
+                    "packageName": "com.twitter.android.piko",
+                    "appName": "X Piko"
+                }
+            },
+            "NewX: Crash logs": {
+                "enabled": true
+            },
+            "NewX: Custom font": {
+                "enabled": true
+            },
+            "NewX: Custom sharing domain": {
+                "enabled": true
+            },
+            "NewX: Permanent share links": {
+                "enabled": true
+            },
+            "NewX: Remove share tracking parameters": {
+                "enabled": true
+            },
+            "NewX: Customize drawer items": {
+                "enabled": true
+            },
+            "NewX: Theme": {
+                "enabled": true
+            },
+            "NewX: Feature switch overrides": {
+                "enabled": true
+            },
+            "NewX: Enable quality-of-life feature flags": {
+                "enabled": true
+            },
+            "NewX: Customize inline actions": {
+                "enabled": true
+            },
+            "NewX: Inline download button": {
+                "enabled": true
+            },
+            "NewX: Redirect downloads to chosen folder": {
+                "enabled": true
+            },
+            "NewX: Customize media menu items": {
+                "enabled": true
+            },
+            "NewX: Set default media tab": {
+                "enabled": true
+            },
+            "NewX: Gallery profile Photos tab": {
+                "enabled": true
+            },
+            "NewX: Customize navigation bar": {
+                "enabled": true
+            },
+            "NewX: Hide post author actions": {
+                "enabled": true
+            },
+            "NewX: Hide post reply bar": {
+                "enabled": true
+            },
+            "NewX: Customize post menu items": {
+                "enabled": true
+            },
+            "NewX: Set default profile post sorting": {
+                "enabled": true
+            },
+            "NewX: Customize profile tabs": {
+                "enabled": true
+            },
+            "NewX: Set default reply sorting": {
+                "enabled": true
+            },
+            "NewX: Server error logging": {
+                "enabled": false
+            },
+            "NewX: Disable video player scrolling": {
+                "enabled": true
+            },
+            "NewX: Hide premium upsell": {
+                "enabled": true
+            },
+            "NewX: Unlock color customization": {
+                "enabled": true
+            },
+            "NewX: Unlock downloads": {
+                "enabled": true
+            },
+            "NewX: Customize timeline tabs": {
+                "enabled": true
+            },
+            "NewX: Disable automatic timeline refresh": {
+                "enabled": true
+            },
+            "NewX: Filter For You by topic": {
+                "enabled": true
+            },
+            "NewX: Hide AI-generated posts": {
+                "enabled": true
+            },
+            "NewX: Hide Discover more": {
+                "enabled": true
+            },
+            "NewX: Hide compose button": {
+                "enabled": true
+            },
+            "NewX: Hide new posts pill": {
+                "enabled": true
+            },
+            "NewX: Hide post dividers": {
+                "enabled": false
+            },
+            "NewX: Hide Spaces bar": {
+                "enabled": true
+            },
+            "NewX: Hide timeline tabs bar": {
+                "enabled": true
+            },
+            "NewX: Hide Videos for you": {
+                "enabled": true
+            },
+            "NewX: Hide who to follow": {
+                "enabled": true
+            },
+            "NewX: Restore pinned home tab": {
+                "enabled": true
+            },
+            "NewX: Restore timeline position": {
+                "enabled": true
+            },
+            "NewX: Show poll results": {
+                "enabled": true
+            },
+            "NewX: Show sensitive media": {
+                "enabled": true
+            },
+            "NewX: Hide posts by verified account type": {
+                "enabled": true
+            },
+            "NewX: Filter posts by keyword": {
+                "enabled": true
+            },
+            "NewX: Translator": {
+                "enabled": true
+            },
             "Remove Ads": {
                 "enabled": true
             },
@@ -318,6 +481,13 @@
             "Bring back twitter": {
                 "enabled": true
             },
+            "Spoof client version": {
+                "enabled": true,
+                "options": {
+                    "spoofedVersion": "12.44.0-prod.01",
+                    "spoofedVersionCode": 312440001
+                }
+            },
             "Customize explore tabs": {
                 "enabled": true
             },
@@ -361,6 +531,9 @@
                 "enabled": false
             },
             "Hide FAB": {
+                "enabled": true
+            },
+            "Fix 20 photos support": {
                 "enabled": true
             },
             "Import/Export login token": {

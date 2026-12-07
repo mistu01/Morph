@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-10-02T23:02:47.221630+00:00",
-            "updated_at": "2026-12-04T09:44:32.165644459Z",
+            "updated_at": "2026-12-07T05:55:11.616067386Z",
             "source": "patches.mpp",
-            "sha256": "1d5a8d4c921c2b1623f300ae95aee72140e87fd7139c93553481a7654f1a6e7e"
+            "sha256": "dde8c9417d95fa62cc09d59372455cc6f83cf860a1daa92624dfca8ff111209b"
         },
         "patches": {
             "Hide ads": {
@@ -126,6 +126,9 @@
             "Mark one-time photos and videos": {
                 "enabled": true
             },
+            "Save chat photos and videos": {
+                "enabled": true
+            },
             "Save profile picture": {
                 "enabled": true
             },
@@ -149,6 +152,9 @@
             },
             "Hide the Explore grid": {
                 "enabled": false
+            },
+            "Map button on Search": {
+                "enabled": true
             },
             "Don't save recent searches": {
                 "enabled": true
@@ -522,6 +528,9 @@
             "Keep the tab bar on a reel's profile": {
                 "enabled": true
             },
+            "Swipe through saved reels": {
+                "enabled": true
+            },
             "Stop Reels scrolling": {
                 "enabled": false
             },
@@ -625,6 +634,9 @@
                 "enabled": true
             },
             "View stories anonymously": {
+                "enabled": true
+            },
+            "iOS look for shared posts": {
                 "enabled": true
             },
             "Start stories with sound": {

@@ -174,9 +174,9 @@
     {
         "meta": {
             "created_at": "2026-06-24T13:02:42.905835300Z",
-            "updated_at": "2026-12-04T09:44:04.322152876Z",
+            "updated_at": "2026-12-07T05:55:03.427213066Z",
             "source": "piko-patches.mpp",
-            "sha256": "dde8e119e2ab0d13f8245a63385581fc1a5eb8016d66f63c31ddd75f2729953b"
+            "sha256": "e6063385099855f92cc88214930a2e584f98a63ae316f07e38bfaeb7bf170b9c"
         },
         "patches": {
             "Disable ads": {
@@ -233,6 +233,13 @@
             "Sanitize share links": {
                 "enabled": true
             },
+            "Change app icon": {
+                "enabled": true,
+                "options": {
+                    "appIcon": "automatic",
+                    "customIcon": null
+                }
+            },
             "Change like animation": {
                 "enabled": true
             },
@@ -247,6 +254,9 @@
                 "enabled": true
             },
             "Save media comment": {
+                "enabled": true
+            },
+            "Custom emoji font": {
                 "enabled": true
             },
             "Custom font": {
@@ -300,6 +310,9 @@
             "Inbox lock": {
                 "enabled": true
             },
+            "Send keyboard GIFs": {
+                "enabled": true
+            },
             "Save deleted messages": {
                 "enabled": true
             },
@@ -310,6 +323,9 @@
                 "enabled": true
             },
             "Mark as read after reply": {
+                "enabled": true
+            },
+            "Pause Reels watch history": {
                 "enabled": true
             },
             "View DMs anonymously": {
@@ -339,6 +355,9 @@
             "Disable Reels scrolling": {
                 "enabled": true
             },
+            "Hide Reels comment bar": {
+                "enabled": true
+            },
             "Hide Reels follow button": {
                 "enabled": true
             },
@@ -349,6 +368,9 @@
                 "enabled": true
             },
             "Add settings": {
+                "enabled": true
+            },
+            "Disable swipe-up quick reactions": {
                 "enabled": true
             },
             "Hide story follow button": {

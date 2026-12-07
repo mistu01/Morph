@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-10-02T23:02:47.166034+00:00",
-            "updated_at": "2026-12-04T09:44:29.404563909Z",
+            "updated_at": "2026-12-07T05:55:09.127512418Z",
             "source": "patches.mpp",
-            "sha256": "d2ea9f291e71aaebaeb5ab0d91ff054185eabd14077c74c206afd67554c83005"
+            "sha256": "a319db9f6a5d571b52cba17f4e972e6d32d037918484e7e7726700312d48d03a"
         },
         "patches": {
             "Hide ads": {
@@ -37,6 +37,12 @@
             "Max image quality": {
                 "enabled": false
             },
+            "Hide interest prompts": {
+                "enabled": true
+            },
+            "Hide post buttons": {
+                "enabled": true
+            },
             "Show exact post times": {
                 "enabled": true
             },
@@ -54,6 +60,9 @@
             },
             "Open links in browser": {
                 "enabled": true
+            },
+            "Custom launcher icon": {
+                "enabled": false
             },
             "Restore screens on re-signed builds": {
                 "enabled": true
@@ -73,6 +82,12 @@
             "Spoof SIM region": {
                 "enabled": true
             },
+            "Custom font": {
+                "enabled": true
+            },
+            "HushThreads header logo": {
+                "enabled": true
+            },
             "Pure black dark mode": {
                 "enabled": false
             },
@@ -89,6 +104,15 @@
                 "enabled": true
             },
             "Hide the Instagram button": {
+                "enabled": true
+            },
+            "Hide the Create group button": {
+                "enabled": true
+            },
+            "Floating tab bar": {
+                "enabled": true
+            },
+            "Hide the Activity badge": {
                 "enabled": true
             }
         }
