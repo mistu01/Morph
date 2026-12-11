@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -42,6 +45,24 @@ def download(url: str, destination: Path, expected_size: int | None = None) -> N
         )
 
 
+def verify_base_apk(path: Path, package: str, version: str, code: int) -> None:
+    aapt2 = shutil.which("aapt2")
+    sdk_root = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if not aapt2 and sdk_root:
+        executable = "aapt2.exe" if os.name == "nt" else "aapt2"
+        build_tools = Path(sdk_root) / "build-tools"
+        aapt2 = max(build_tools.glob(f"*/{executable}"), default=None)
+    if not aapt2:
+        raise RuntimeError("Google Play omitted the version name and Android SDK aapt2 is unavailable")
+
+    badging = subprocess.check_output([str(aapt2), "dump", "badging", str(path)], text=True, encoding="utf-8")
+    package_line = next((line for line in badging.splitlines() if line.startswith("package: ")), "")
+    fields = dict(re.findall(r"(\w+)='([^']*)'", package_line))
+    actual = (fields.get("name"), fields.get("versionName"), fields.get("versionCode"))
+    if actual != (package, version, str(code)):
+        raise RuntimeError(f"Google Play base APK identifies as {actual}, expected {package} {version} ({code})")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-name", required=True)
@@ -64,8 +85,8 @@ def main() -> int:
         metadata = json.loads(response.read().decode("utf-8"))
 
     actual_code = int(metadata.get("versionCode", 0))
-    actual_version = str(metadata.get("versionName", ""))
-    if actual_code != args.version_code or actual_version != args.version:
+    actual_version = str(metadata.get("versionName") or "").strip()
+    if actual_code != args.version_code or (actual_version and actual_version != args.version):
         raise RuntimeError(
             "Google Play returned a different build: "
             f"{actual_version} ({actual_code}), expected {args.version} ({args.version_code})"
@@ -92,6 +113,9 @@ def main() -> int:
             path = temp_dir / name
             print(f"Downloading Google Play split {name}...", file=sys.stderr)
             download(url, path, int(item.get("size", 0) or 0))
+            if not actual_version and item.get("type") == "base":
+                verify_base_apk(path, args.package_name, args.version, args.version_code)
+                actual_version = args.version
             downloaded.append((name, path))
 
         manifest = {
