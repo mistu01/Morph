@@ -88,9 +88,9 @@
     {
         "meta": {
             "created_at": "2026-06-23T20:14:18.557516300Z",
-            "updated_at": "2026-12-13T11:25:02.814235Z",
+            "updated_at": "2026-12-14T12:09:15.656839636Z",
             "source": "patches.mpp",
-            "sha256": "e9add83341dca919f32dc565a52aadbec3abd55cea47745bdc0f7e84a49a0412"
+            "sha256": "9851d33e2d7ef7845db3eb647b7d64d41ceeb74253981246391901eb540bdd77"
         },
         "patches": {
             "Clone app": {
@@ -152,6 +152,9 @@
             "High-contrast navigation buttons": {
                 "enabled": true
             },
+            "Navigation label size": {
+                "enabled": true
+            },
             "Custom branding name for Reddit": {
                 "enabled": false,
                 "options": {
@@ -159,6 +162,9 @@
                 }
             },
             "Collapse all comments": {
+                "enabled": true
+            },
+            "Collapsed page headers": {
                 "enabled": true
             },
             "Hide comment flairs and badges": {
@@ -186,6 +192,12 @@
                 "enabled": true
             },
             "Comment emoji reply": {
+                "enabled": true
+            },
+            "Hide exit hint": {
+                "enabled": true
+            },
+            "Rounded post cards": {
                 "enabled": true
             },
             "Keep feed position": {
@@ -239,6 +251,9 @@
             "Home feed tabs": {
                 "enabled": true
             },
+            "Saved tab in Home": {
+                "enabled": true
+            },
             "Hide navigation buttons": {
                 "enabled": true
             },
@@ -255,6 +270,9 @@
                 "enabled": true
             },
             "Disable post detail swipe": {
+                "enabled": true
+            },
+            "Show post text in feed": {
                 "enabled": true
             },
             "Search hidden profiles": {
@@ -287,6 +305,9 @@
             "Post side panel": {
                 "enabled": true
             },
+            "Snap feed scrolling": {
+                "enabled": true
+            },
             "Immersive mode": {
                 "enabled": true
             },
@@ -296,6 +317,9 @@
             "Remove subreddit dialog": {
                 "enabled": true
             },
+            "Subreddit filters": {
+                "enabled": true
+            },
             "Hide suspension banner": {
                 "enabled": true
             },
@@ -303,6 +327,9 @@
                 "enabled": true
             },
             "Theme": {
+                "enabled": true
+            },
+            "Hide in-app toasts": {
                 "enabled": true
             },
             "Hide Trending shelves": {
@@ -317,7 +344,13 @@
             "Hide Videos for you shelf": {
                 "enabled": true
             },
+            "Volume key navigation": {
+                "enabled": true
+            },
             "App icon": {
+                "enabled": true
+            },
+            "Settings assistant": {
                 "enabled": true
             },
             "Disable home feed auto-refresh": {
@@ -329,10 +362,7 @@
             "Enable debugging": {
                 "enabled": true
             },
-            "Download all from gallery": {
-                "enabled": true
-            },
-            "Download location": {
+            "Downloads": {
                 "enabled": true
             },
             "Start as guest": {
