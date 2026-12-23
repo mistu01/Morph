@@ -271,9 +271,9 @@
     {
         "meta": {
             "created_at": "2026-06-27T13:53:19.597922Z",
-            "updated_at": "2026-12-22T05:19:38.622089331Z",
+            "updated_at": "2026-12-23T04:35:57.846866179Z",
             "source": "patches.mpp",
-            "sha256": "9851d33e2d7ef7845db3eb647b7d64d41ceeb74253981246391901eb540bdd77"
+            "sha256": "4675b30ebb182f081ef9ca307588721b3b9d56f1de9eb8bb11a4b059676cc5dc"
         },
         "patches": {
             "Clone app": {
@@ -348,6 +348,9 @@
                 "enabled": true
             },
             "Hold gesture": {
+                "enabled": true
+            },
+            "Keyboard shortcuts": {
                 "enabled": true
             },
             "Loop count": {
@@ -437,6 +440,9 @@
                     "hideSubscriptionsAppShortcut": false
                 }
             },
+            "Glass player control buttons": {
+                "enabled": true
+            },
             "Hide player overlay buttons": {
                 "enabled": true
             },
@@ -489,6 +495,9 @@
                 "enabled": true
             },
             "Hide info cards": {
+                "enabled": true
+            },
+            "Hide music playlists": {
                 "enabled": true
             },
             "Hide player flyout menu components": {
@@ -580,6 +589,9 @@
                 "enabled": true
             },
             "Reverse playlist autoplay": {
+                "enabled": true
+            },
+            "Restore home feed": {
                 "enabled": true
             },
             "Return YouTube Dislike": {

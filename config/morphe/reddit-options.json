@@ -88,9 +88,9 @@
     {
         "meta": {
             "created_at": "2026-06-23T20:14:18.557516300Z",
-            "updated_at": "2026-12-22T05:19:43.447595764Z",
+            "updated_at": "2026-12-23T04:36:04.019333151Z",
             "source": "patches.mpp",
-            "sha256": "9851d33e2d7ef7845db3eb647b7d64d41ceeb74253981246391901eb540bdd77"
+            "sha256": "4675b30ebb182f081ef9ca307588721b3b9d56f1de9eb8bb11a4b059676cc5dc"
         },
         "patches": {
             "Clone app": {
@@ -150,6 +150,9 @@
                 "enabled": true
             },
             "High-contrast navigation buttons": {
+                "enabled": true
+            },
+            "Navigation icon size": {
                 "enabled": true
             },
             "Navigation label size": {
@@ -254,7 +257,13 @@
             "Saved tab in Home": {
                 "enabled": true
             },
+            "Change start page": {
+                "enabled": true
+            },
             "Hide navigation buttons": {
+                "enabled": true
+            },
+            "Disable swipe to delete notifications": {
                 "enabled": true
             },
             "Hide People also search for section": {
@@ -323,6 +332,9 @@
             "Hide suspension banner": {
                 "enabled": true
             },
+            "Swipe posts": {
+                "enabled": true
+            },
             "Tablet grid feed": {
                 "enabled": true
             },
@@ -344,6 +356,9 @@
             "Hide Videos for you shelf": {
                 "enabled": true
             },
+            "Hide viewed posts": {
+                "enabled": true
+            },
             "Volume key navigation": {
                 "enabled": true
             },
@@ -354,6 +369,9 @@
                 "enabled": true
             },
             "Disable home feed auto-refresh": {
+                "enabled": true
+            },
+            "Chat bubbles": {
                 "enabled": true
             },
             "Remember collapsed comments": {

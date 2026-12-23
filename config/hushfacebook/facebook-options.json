@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-09-29T05:22:41.143322671Z",
-            "updated_at": "2026-12-15T18:02:42.019829302Z",
+            "updated_at": "2026-12-23T04:36:21.208223420Z",
             "source": "patches.mpp",
-            "sha256": "89e9c5e3b8b9ce36bbfef2e4d1f753d3921b448d0502960d3d7a512c1785d7a6"
+            "sha256": "6c3af911807bc4319536dae53b4c87d4554387c815f4bd3901e46f5c508cd927"
         },
         "patches": {
             "Hide affiliate product links": {
@@ -38,6 +38,9 @@
                 "enabled": true
             },
             "Block ad telemetry": {
+                "enabled": true
+            },
+            "Appear offline": {
                 "enabled": true
             },
             "Chat background": {
@@ -132,6 +135,9 @@
             "Following feed on Home": {
                 "enabled": true
             },
+            "Default group order": {
+                "enabled": true
+            },
             "Hide Meta AI questions under posts": {
                 "enabled": true
             },
@@ -162,10 +168,16 @@
             "Hide seen posts": {
                 "enabled": false
             },
+            "Skip sensitive content covers": {
+                "enabled": true
+            },
             "Hide Stories tray": {
                 "enabled": false
             },
             "Hide suggested and promoted posts": {
+                "enabled": true
+            },
+            "Upload photos in HD": {
                 "enabled": true
             },
             "See who shared": {
@@ -334,6 +346,9 @@
             "Block promotional notifications": {
                 "enabled": true
             },
+            "Delete your posts": {
+                "enabled": true
+            },
             "Friends no longer on your list": {
                 "enabled": true
             },
@@ -374,6 +389,9 @@
                 "enabled": true
             },
             "Search date range": {
+                "enabled": true
+            },
+            "Sort group search results": {
                 "enabled": true
             },
             "Don't save search history": {

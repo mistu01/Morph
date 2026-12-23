@@ -158,9 +158,9 @@
     {
         "meta": {
             "created_at": "2026-06-27T13:53:26.727410800Z",
-            "updated_at": "2026-12-22T05:19:41.818265027Z",
+            "updated_at": "2026-12-23T04:36:01.974262824Z",
             "source": "patches.mpp",
-            "sha256": "9851d33e2d7ef7845db3eb647b7d64d41ceeb74253981246391901eb540bdd77"
+            "sha256": "4675b30ebb182f081ef9ca307588721b3b9d56f1de9eb8bb11a4b059676cc5dc"
         },
         "patches": {
             "Clone app": {
@@ -187,6 +187,9 @@
                 "enabled": false
             },
             "Hide ads": {
+                "enabled": true
+            },
+            "Ask Music": {
                 "enabled": true
             },
             "Disable audio ducking": {
@@ -246,10 +249,16 @@
             "SoundProof": {
                 "enabled": true
             },
+            "Save start time": {
+                "enabled": true
+            },
             "Disable swipe to change track": {
                 "enabled": true
             },
             "Animated artwork": {
+                "enabled": true
+            },
+            "Apple Music player": {
                 "enabled": true
             },
             "Custom branding": {
@@ -329,7 +338,13 @@
                     "darkThemeColor": "in-app"
                 }
             },
+            "Player view count": {
+                "enabled": true
+            },
             "Play album songs": {
+                "enabled": true
+            },
+            "Gemini support for Android Auto": {
                 "enabled": true
             },
             "Android Auto": {
@@ -365,6 +380,9 @@
             "Open other music player links": {
                 "enabled": false
             },
+            "Share links of other music services": {
+                "enabled": true
+            },
             "PoToken provider": {
                 "enabled": true
             },
@@ -382,6 +400,9 @@
             },
             "Open system share sheet": {
                 "enabled": true
+            },
+            "Manual song replacement": {
+                "enabled": false
             },
             "Spoof video streams": {
                 "enabled": true
