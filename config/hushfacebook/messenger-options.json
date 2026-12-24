@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-09-29T05:22:42.984448941Z",
-            "updated_at": "2026-12-23T04:36:23.331442463Z",
+            "updated_at": "2026-12-24T04:42:17.166179740Z",
             "source": "patches.mpp",
-            "sha256": "b3a3e8df12f5fe223c593ddf891b514c885d0784e75271870526b98e0ad80ed2"
+            "sha256": "6aef1771e14506acb21e75fa80aaa7723a1b749950b4b5c28b002cb87d84df65"
         },
         "patches": {
             "Clone install under another package name": {
@@ -332,9 +332,6 @@
                 "enabled": true
             },
             "Show the 40-character code option": {
-                "enabled": true
-            },
-            "Show turn off and delete for secure storage": {
                 "enabled": true
             },
             "Hide read receipts": {
