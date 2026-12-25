@@ -239,9 +239,9 @@
     {
         "meta": {
             "created_at": "2026-06-24T13:02:39.783544600Z",
-            "updated_at": "2026-12-24T04:42:01.404788965Z",
+            "updated_at": "2026-12-25T04:24:25.657089761Z",
             "source": "piko-patches.mpp",
-            "sha256": "e6063385099855f92cc88214930a2e584f98a63ae316f07e38bfaeb7bf170b9c"
+            "sha256": "162c39958cc8fe30ad39ccacf3192f62489a887837d67f051947589f341edbdb"
         },
         "patches": {
             "NewX: Remove ads": {
@@ -326,6 +326,9 @@
             "NewX: Customize post menu items": {
                 "enabled": true
             },
+            "NewX: Hide profile Grok button": {
+                "enabled": true
+            },
             "NewX: Set default profile post sorting": {
                 "enabled": true
             },
@@ -337,6 +340,9 @@
             },
             "NewX: Server error logging": {
                 "enabled": false
+            },
+            "NewX: Native text selection menu": {
+                "enabled": true
             },
             "NewX: Disable video player scrolling": {
                 "enabled": true

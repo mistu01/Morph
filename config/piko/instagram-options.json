@@ -174,9 +174,9 @@
     {
         "meta": {
             "created_at": "2026-06-24T13:02:42.905835300Z",
-            "updated_at": "2026-12-24T04:42:03.481070954Z",
+            "updated_at": "2026-12-25T04:24:27.402250266Z",
             "source": "piko-patches.mpp",
-            "sha256": "e6063385099855f92cc88214930a2e584f98a63ae316f07e38bfaeb7bf170b9c"
+            "sha256": "162c39958cc8fe30ad39ccacf3192f62489a887837d67f051947589f341edbdb"
         },
         "patches": {
             "Disable ads": {
@@ -192,42 +192,6 @@
                 "enabled": true
             },
             "Open links externally": {
-                "enabled": true
-            },
-            "Disable comments": {
-                "enabled": true
-            },
-            "Disable explore": {
-                "enabled": true
-            },
-            "Disable highlights": {
-                "enabled": true
-            },
-            "Disable stories": {
-                "enabled": true
-            },
-            "Hide like buttons": {
-                "enabled": true
-            },
-            "Disable discover people": {
-                "enabled": true
-            },
-            "Hide reshare button": {
-                "enabled": true
-            },
-            "Hide save buttons": {
-                "enabled": true
-            },
-            "Hide share button": {
-                "enabled": true
-            },
-            "Disable typing status": {
-                "enabled": true
-            },
-            "View live anonymously": {
-                "enabled": true
-            },
-            "View stories anonymously": {
                 "enabled": true
             },
             "Sanitize share links": {
@@ -253,6 +217,9 @@
             "Copy comment": {
                 "enabled": true
             },
+            "Copy media comment": {
+                "enabled": true
+            },
             "Save media comment": {
                 "enabled": true
             },
@@ -262,16 +229,28 @@
             "Custom font": {
                 "enabled": true
             },
-            "Download voice message": {
+            "Recommended flags": {
                 "enabled": true
             },
-            "Make ephemeral media permanent": {
-                "enabled": true
-            },
-            "Mark chat as read manually": {
+            "Unlock developer options": {
                 "enabled": true
             },
             "Disable video autoplay": {
+                "enabled": true
+            },
+            "Disable comments": {
+                "enabled": true
+            },
+            "Disable explore": {
+                "enabled": true
+            },
+            "Disable feed auto-refresh": {
+                "enabled": true
+            },
+            "Disable highlights": {
+                "enabled": true
+            },
+            "Disable stories": {
                 "enabled": true
             },
             "Disable swipe to create": {
@@ -280,13 +259,28 @@
             "Hide feed posts": {
                 "enabled": true
             },
+            "Hide follow button": {
+                "enabled": true
+            },
             "Hide group creation button on sharesheet": {
                 "enabled": true
             },
             "Hide hidden requests": {
                 "enabled": true
             },
+            "Hide like buttons": {
+                "enabled": true
+            },
             "Hide notes tray": {
+                "enabled": true
+            },
+            "Hide reshare button": {
+                "enabled": true
+            },
+            "Hide save buttons": {
+                "enabled": true
+            },
+            "Hide share button": {
                 "enabled": true
             },
             "Hide stories tray": {
@@ -301,7 +295,13 @@
             "Focus Lock": {
                 "enabled": true
             },
+            "Disable discover people": {
+                "enabled": true
+            },
             "Disable disappearing messages swipe": {
+                "enabled": true
+            },
+            "Download voice message": {
                 "enabled": true
             },
             "Hidden chats": {
@@ -310,7 +310,13 @@
             "Inbox lock": {
                 "enabled": true
             },
+            "Make ephemeral media permanent": {
+                "enabled": true
+            },
             "Send keyboard GIFs": {
+                "enabled": true
+            },
+            "Mark chat as read manually": {
                 "enabled": true
             },
             "Save deleted messages": {
@@ -322,7 +328,10 @@
             "External downloader": {
                 "enabled": true
             },
-            "Mark as read after reply": {
+            "Disable screenshot detection": {
+                "enabled": true
+            },
+            "Disable typing status": {
                 "enabled": true
             },
             "Pause Reels watch history": {
@@ -331,25 +340,22 @@
             "View DMs anonymously": {
                 "enabled": true
             },
+            "View live anonymously": {
+                "enabled": true
+            },
+            "View stories anonymously": {
+                "enabled": true
+            },
             "Improve image viewing": {
                 "enabled": true
             },
             "Save Instants": {
                 "enabled": true
             },
-            "Recommended flags": {
-                "enabled": true
-            },
-            "Unlock developer options": {
-                "enabled": true
-            },
-            "More options on post": {
+            "More options": {
                 "enabled": true
             },
             "Customize navigation bar": {
-                "enabled": true
-            },
-            "Disable screenshot detection": {
                 "enabled": true
             },
             "Disable Reels scrolling": {
@@ -358,7 +364,7 @@
             "Hide Reels comment bar": {
                 "enabled": true
             },
-            "Hide Reels follow button": {
+            "Open Reels on Following": {
                 "enabled": true
             },
             "Resume Reels after scrolling": {
@@ -371,9 +377,6 @@
                 "enabled": true
             },
             "Disable swipe-up quick reactions": {
-                "enabled": true
-            },
-            "Hide story follow button": {
                 "enabled": true
             },
             "Customise story ring size": {
