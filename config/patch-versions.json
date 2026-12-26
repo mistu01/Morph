@@ -1,8 +1,8 @@
 {
-  "morphe": "v2.8.0-dev.5",
+  "morphe": "v2.8.0",
   "piko": "v3.13.0",
   "anddea": "v4.4.0-dev.9",
-  "devanced": "v1.7.0",
+  "devanced": "v1.8.0",
   "hushfacebook": "v0.29.0",
   "hushmessenger": "v0.34.0",
   "hushthreads": "v0.0.20",
@@ -13,5 +13,5 @@
   "hushfacebook_instagram_apk": "459.0.0.47.68",
   "piko_twitter_apk": "12.43.0-prod.01",
   "piko_instagram_apk": "456.0.0.53.78",
-  "updated_at": "2026-12-25T04:24:08.598Z"
+  "updated_at": "2026-12-26T04:22:16.125Z"
 }

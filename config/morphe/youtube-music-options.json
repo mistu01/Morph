@@ -158,9 +158,9 @@
     {
         "meta": {
             "created_at": "2026-06-27T13:53:26.727410800Z",
-            "updated_at": "2026-12-25T04:24:19.582099730Z",
+            "updated_at": "2026-12-26T04:22:22.385159040Z",
             "source": "patches.mpp",
-            "sha256": "4675b30ebb182f081ef9ca307588721b3b9d56f1de9eb8bb11a4b059676cc5dc"
+            "sha256": "fcef1aa1c63134da725941164457116893896e6146f55c1d51ec4383732892f5"
         },
         "patches": {
             "Clone app": {
@@ -371,7 +371,7 @@
             "Check watch history domain name resolution": {
                 "enabled": true
             },
-            "GmsCore support": {
+            "MicroG support": {
                 "enabled": true
             },
             "Media notification controls": {
@@ -381,9 +381,6 @@
                 "enabled": false
             },
             "Share links of other music services": {
-                "enabled": true
-            },
-            "PoToken provider": {
                 "enabled": true
             },
             "Sanitize sharing links": {

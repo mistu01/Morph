@@ -88,9 +88,9 @@
     {
         "meta": {
             "created_at": "2026-06-23T20:14:18.557516300Z",
-            "updated_at": "2026-12-25T04:24:21.607995930Z",
+            "updated_at": "2026-12-26T04:22:23.619430221Z",
             "source": "patches.mpp",
-            "sha256": "4675b30ebb182f081ef9ca307588721b3b9d56f1de9eb8bb11a4b059676cc5dc"
+            "sha256": "fcef1aa1c63134da725941164457116893896e6146f55c1d51ec4383732892f5"
         },
         "patches": {
             "Clone app": {
@@ -269,6 +269,9 @@
             "Hide People also search for section": {
                 "enabled": true
             },
+            "Hide pinned posts": {
+                "enabled": true
+            },
             "Video playback speed": {
                 "enabled": true
             },
@@ -302,10 +305,16 @@
             "Hide Reddit search": {
                 "enabled": false
             },
+            "Hide search bar logo": {
+                "enabled": true
+            },
             "Custom Feeds sidebar row": {
                 "enabled": true
             },
             "Hide sidebar components": {
+                "enabled": true
+            },
+            "Recently visited community limit": {
                 "enabled": true
             },
             "Settings in sidebar": {
