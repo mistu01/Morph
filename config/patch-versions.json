@@ -1,17 +1,17 @@
 {
-  "morphe": "v2.8.0",
+  "morphe": "v2.9.0-dev.1",
   "piko": "v3.13.0",
   "anddea": "v4.4.0-dev.9",
-  "devanced": "v1.8.0",
+  "devanced": "v2.0.0",
   "hushfacebook": "v0.29.0",
-  "hushmessenger": "v0.34.0",
+  "hushmessenger": "v0.35.0",
   "hushthreads": "v0.0.20",
-  "hushgram": "v0.0.26",
+  "hushgram": "v0.0.27",
   "devanced_google_photos_apk": "8.4.0.1038368332",
   "hushfacebook_facebook_apk": "591.1.0.61.56",
   "hushfacebook_threads_apk": "458.0.0.54.164",
-  "hushfacebook_instagram_apk": "459.0.0.47.68",
+  "hushfacebook_instagram_apk": "460.0.0.45.74",
   "piko_twitter_apk": "12.43.0-prod.01",
   "piko_instagram_apk": "456.0.0.53.78",
-  "updated_at": "2026-12-26T04:22:16.125Z"
+  "updated_at": "2026-12-27T04:00:06.573Z"
 }

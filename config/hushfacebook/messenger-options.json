@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-09-29T05:22:42.984448941Z",
-            "updated_at": "2026-12-24T04:42:17.166179740Z",
+            "updated_at": "2026-12-27T04:00:40.050455681Z",
             "source": "patches.mpp",
-            "sha256": "6aef1771e14506acb21e75fa80aaa7723a1b749950b4b5c28b002cb87d84df65"
+            "sha256": "ba150e3e8c72654436d7152af527e9eb7f93898445a0288d7ee99af8925fc235"
         },
         "patches": {
             "Clone install under another package name": {
@@ -49,6 +49,12 @@
             "Hide inbox promotions": {
                 "enabled": true
             },
+            "Hide QR code": {
+                "enabled": true
+            },
+            "Hide the Get started tip": {
+                "enabled": true
+            },
             "Hide stories and notes": {
                 "enabled": true
             },
@@ -59,6 +65,9 @@
                 "enabled": true
             },
             "Typing in your chat list": {
+                "enabled": true
+            },
+            "Exact times in your chat list": {
                 "enabled": true
             },
             "Keep the search bar": {
@@ -85,7 +94,16 @@
             "Hide chosen chats": {
                 "enabled": true
             },
+            "Chat folders": {
+                "enabled": true
+            },
             "Scheduled messages": {
+                "enabled": true
+            },
+            "Export chat": {
+                "enabled": true
+            },
+            "Lock chosen chats": {
                 "enabled": true
             },
             "Special contacts": {
@@ -139,6 +157,9 @@
             "Hide Stories tab": {
                 "enabled": true
             },
+            "Hide Instants tab": {
+                "enabled": true
+            },
             "Hide tab labels": {
                 "enabled": true
             },
@@ -161,6 +182,9 @@
                 "enabled": true
             },
             "Hold stories at the end": {
+                "enabled": true
+            },
+            "React to stories with any emoji": {
                 "enabled": true
             },
             "Hide AI sticker tools": {
@@ -208,6 +232,9 @@
             "Send photos at original quality": {
                 "enabled": true
             },
+            "Remove photo details": {
+                "enabled": true
+            },
             "Send videos without re-encoding": {
                 "enabled": true
             },
@@ -223,6 +250,9 @@
             "Unsend several messages": {
                 "enabled": true
             },
+            "Forward several messages": {
+                "enabled": true
+            },
             "Put your words above the photo": {
                 "enabled": true
             },
@@ -233,6 +263,15 @@
                 "enabled": true
             },
             "Save button for voice messages": {
+                "enabled": true
+            },
+            "Play the next voice message": {
+                "enabled": true
+            },
+            "Keep voice messages playing": {
+                "enabled": true
+            },
+            "Copy voice message transcripts": {
                 "enabled": true
             },
             "Hide Your story when sharing": {
@@ -250,7 +289,16 @@
             "Quiet mode": {
                 "enabled": true
             },
+            "Open the chat list from notifications": {
+                "enabled": true
+            },
+            "Group chat notifications": {
+                "enabled": true
+            },
             "Android Auto messages": {
+                "enabled": true
+            },
+            "Quiet the chat heads notice": {
                 "enabled": true
             },
             "Search saved messages": {
@@ -259,10 +307,16 @@
             "Jump to the first message or a date": {
                 "enabled": true
             },
+            "Keep typed emoticons as text": {
+                "enabled": true
+            },
             "Allow landscape": {
                 "enabled": true
             },
             "Chat bar buttons in the + menu": {
+                "enabled": true
+            },
+            "Hide the quick reaction button": {
                 "enabled": true
             },
             "Record calls": {
@@ -281,6 +335,9 @@
                 "enabled": true
             },
             "Hide games in calls": {
+                "enabled": true
+            },
+            "Hide Add people in calls": {
                 "enabled": true
             },
             "Use the phone's camera app": {
@@ -352,6 +409,9 @@
             "Hide messages with your words": {
                 "enabled": true
             },
+            "Translate messages": {
+                "enabled": true
+            },
             "Appear offline": {
                 "enabled": true
             },
@@ -361,6 +421,9 @@
             "Notify for restricted chats": {
                 "enabled": true
             },
+            "Notify for message requests": {
+                "enabled": true
+            },
             "Sound in the open chat": {
                 "enabled": true
             },
@@ -368,6 +431,21 @@
                 "enabled": true
             },
             "Square profile pictures": {
+                "enabled": true
+            },
+            "Round chat bubbles": {
+                "enabled": true
+            },
+            "Square chat bubbles": {
+                "enabled": true
+            },
+            "Keep the old icons": {
+                "enabled": true
+            },
+            "Recent themes first": {
+                "enabled": true
+            },
+            "Your own Chats background": {
                 "enabled": true
             },
             "Thin story rings": {
@@ -415,6 +493,12 @@
             "Screen refresh rate": {
                 "enabled": true
             },
+            "Hide the status bar": {
+                "enabled": true
+            },
+            "Send with Enter on a keyboard": {
+                "enabled": true
+            },
             "Smaller stories row": {
                 "enabled": true
             },
@@ -436,7 +520,8 @@
             "Custom launcher icon": {
                 "enabled": false,
                 "options": {
-                    "iconStyle": "white-on-black"
+                    "iconStyle": "white-on-black",
+                    "iconPicture": null
                 }
             },
             "Custom new-message sound": {
@@ -454,7 +539,10 @@
                 }
             },
             "GmsCore support": {
-                "enabled": false
+                "enabled": false,
+                "options": {
+                    "gmsCoreVendorGroupId": "app.morphe"
+                }
             },
             "Spoof package version": {
                 "enabled": false,

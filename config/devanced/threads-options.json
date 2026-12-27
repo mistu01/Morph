@@ -22,9 +22,9 @@
     {
         "meta": {
             "created_at": "2026-06-27T13:56:36.264380100Z",
-            "updated_at": "2026-12-26T04:22:27.623624304Z",
+            "updated_at": "2026-12-27T04:00:25.310499902Z",
             "source": "patches.mpp",
-            "sha256": "857480ed1b4bb0f5ff69ea0775b028e00589646be2d8b67464117a723ea505c2"
+            "sha256": "5da774e2f3d193881e6e7d574154b87e5b52d727187b3690c2a28fe371207837"
         },
         "patches": {
             "Clone app": {
