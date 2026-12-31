@@ -2,9 +2,9 @@
     {
         "meta": {
             "created_at": "2026-09-29T05:22:41.143322671Z",
-            "updated_at": "2026-12-27T04:00:35.437522179Z",
+            "updated_at": "2026-12-31T04:50:26.556812137Z",
             "source": "patches.mpp",
-            "sha256": "6c3af911807bc4319536dae53b4c87d4554387c815f4bd3901e46f5c508cd927"
+            "sha256": "9a207abe4bc7448dce7edaf7e573d57d8f8e8f279c5028e49c3eb56f744235ec"
         },
         "patches": {
             "Hide affiliate product links": {
@@ -207,6 +207,9 @@
             "Material You theme": {
                 "enabled": false
             },
+            "Text and splash colors": {
+                "enabled": true
+            },
             "Audio delay": {
                 "enabled": true
             },
@@ -268,7 +271,10 @@
                 "enabled": true
             },
             "GmsCore support": {
-                "enabled": false
+                "enabled": false,
+                "options": {
+                    "gmsCoreVendorGroupId": "app.morphe"
+                }
             },
             "Turn off haptics": {
                 "enabled": false
