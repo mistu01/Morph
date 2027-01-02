@@ -432,6 +432,39 @@ function incompatiblePatchNames(patchesListPath, packageName, version) {
   }
 }
 
+function expectedVersionCodeFor(app, patchesListPath, version) {
+  if (!patchesListPath || !existsSync(patchesListPath) || !version) return "";
+  const arch = String(app.apkmirrorArch || "").split(/[\s,]+/).find(Boolean) || "";
+  const normalized = arch.trim().toLowerCase();
+  const abiKey = normalized === "arm64-v8a"
+    ? "ARM64_V8A"
+    : (normalized === "armeabi-v7a" || normalized === "arm-v7a")
+      ? "ARM_V7A"
+      : normalized === "x86_64"
+        ? "X86_64"
+        : normalized === "x86"
+          ? "X86"
+          : "";
+  if (!abiKey) return "";
+
+  try {
+    const list = JSON.parse(readFileSync(patchesListPath, "utf8"));
+    for (const patch of list.patches || []) {
+      for (const entry of compatiblePackageEntries(patch, app.packageName)) {
+        for (const target of entry?.targets || []) {
+          if (String(target?.version || "") !== version) continue;
+          const code = target?.versionCodes?.[abiKey];
+          if (code) return String(code);
+        }
+      }
+    }
+  } catch (error) {
+    console.warn(`Could not resolve expected versionCode for ${app.label}: ${error.message}`);
+  }
+
+  return "";
+}
+
 function resolveConfiguredVersion(app, patchesListPath) {
   if (app.requestedVersion) {
     console.log(`Using user-requested version: ${app.requestedVersion}`);
@@ -507,7 +540,12 @@ async function build() {
     }
 
     if (!downloadSucceeded) {
-      console.log(`Downloading ${app.label} v${version} (${app.apkmirrorArch}) from APKMirror...`);
+      const expectedVersionCode = hasCustomGoogleDriveInput
+        ? ""
+        : expectedVersionCodeFor(app, tools.patchesList, version);
+      const arch = String(app.apkmirrorArch || "").split(/[\s,]+/).find(Boolean) || "arm64-v8a";
+
+      console.log(`Downloading ${app.label} v${version} (${app.apkmirrorArch}${expectedVersionCode ? `, versionCode ${expectedVersionCode}` : ""}) from APKMirror...`);
       const downloadArgs = [
         join(root, "scripts/apkmirror_download.py"),
         "--app-name", app.label,
@@ -526,45 +564,53 @@ async function build() {
       if (app.apkmirrorSlug) {
         downloadArgs.push("--slug", app.apkmirrorSlug);
       }
+      if (expectedVersionCode) {
+        downloadArgs.push("--version-code", expectedVersionCode);
+      }
 
       const downloadProc = spawnSync("python", downloadArgs, { stdio: "inherit" });
       if (downloadProc.status === 0 && existsSync(app.input)) {
         downloadSucceeded = true;
       } else {
-        console.warn(`APKMirror download failed for ${app.label} v${version}. Trying APKPure fallback...`);
-        const apkpureArgs = [
-          join(root, "scripts/apkpure_download.py"),
-          "--app-name", app.apkpureName || app.label,
-          "--package-name", app.packageName,
-          "--source-page", app.apkpurePage || `https://apkpure.com/${app.id}/${app.packageName}`,
-          "--out-dir", paths.input,
-          "--version", version,
-          "--arch", app.apkmirrorArch || "arm64-v8a",
-        ];
-
-        console.log(`Running APKPure downloader: python ${apkpureArgs.join(" ")}`);
-        const apkpureProc = spawnSync("python", apkpureArgs, { stdio: ["inherit", "pipe", "inherit"] });
-        if (apkpureProc.status === 0) {
-          try {
-            const stdoutStr = apkpureProc.stdout.toString().trim();
-            const jsonMatch = stdoutStr.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-              const metadata = JSON.parse(jsonMatch[0]);
-              if (metadata.path && existsSync(metadata.path)) {
-                actualInputPath = moveDownloadedInput(app, metadata.path);
-                downloadSucceeded = true;
-                console.log(`Successfully downloaded ${app.label} v${metadata.version} from APKPure: ${actualInputPath}`);
-              } else {
-                console.error(`APKPure download path ${metadata.path} does not exist.`);
-              }
-            } else {
-              console.error(`APKPure stdout did not contain JSON: ${stdoutStr}`);
-            }
-          } catch (err) {
-            console.error(`Error parsing APKPure download output: ${err.message}`);
+        if (expectedVersionCode) {
+          console.warn(`APKMirror download failed for ${app.label} v${version}. Trying APKPure catalog API (versionCode ${expectedVersionCode})...`);
+          const apiOutDir = join(paths.tmp, "apkpure-api", app.id);
+          rmSync(apiOutDir, { recursive: true, force: true });
+          mkdirSync(apiOutDir, { recursive: true });
+          const downloadedPath = runPythonJsonDownloader(app, "APKPure catalog API", [
+            join(root, "scripts/apkpure_api_download.py"),
+            "--app-name", app.apkpureName || app.label,
+            "--package-name", app.packageName,
+            "--out-dir", apiOutDir,
+            "--version", version,
+            "--version-code", expectedVersionCode,
+            "--allow-nearby-codes",
+            "--expect-abi", arch,
+            "--expect-arch", arch,
+          ]);
+          if (downloadedPath) {
+            actualInputPath = downloadedPath;
+            downloadSucceeded = true;
           }
-        } else {
-          console.error(`APKPure downloader process failed with exit code ${apkpureProc.status}`);
+        }
+
+        if (!downloadSucceeded) {
+          console.warn(`Trying APKPure web fallback for ${app.label} v${version}...`);
+          const apkpureArgs = [
+            join(root, "scripts/apkpure_download.py"),
+            "--app-name", app.apkpureName || app.label,
+            "--package-name", app.packageName,
+            "--source-page", app.apkpurePage || `https://apkpure.com/${app.id}/${app.packageName}`,
+            "--out-dir", paths.input,
+            "--version", version,
+            "--arch", arch,
+          ];
+          console.log(`Running APKPure downloader: python ${apkpureArgs.join(" ")}`);
+          const downloadedPath = runPythonJsonDownloader(app, "APKPure", apkpureArgs);
+          if (downloadedPath) {
+            actualInputPath = downloadedPath;
+            downloadSucceeded = true;
+          }
         }
 
         if (!downloadSucceeded) {
@@ -1222,6 +1268,35 @@ function parseJsonArrayEnv(name) {
   } catch (error) {
     console.warn(`Could not parse JSON array from environment variable ${name}: ${error.message}`);
     return [];
+  }
+}
+
+function runPythonJsonDownloader(app, sourceLabel, args) {
+  const proc = spawnSync("python", args, { stdio: ["inherit", "pipe", "inherit"] });
+  if (proc.status !== 0) {
+    console.error(`${sourceLabel} downloader process failed with exit code ${proc.status}`);
+    return "";
+  }
+  try {
+    const stdoutStr = proc.stdout.toString().trim();
+    const jsonMatch = stdoutStr.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      console.error(`${sourceLabel} stdout did not contain JSON: ${stdoutStr}`);
+      return "";
+    }
+    const metadata = JSON.parse(jsonMatch[0]);
+    if (!metadata.path || !existsSync(metadata.path)) {
+      console.error(`${sourceLabel} download path ${metadata.path} does not exist.`);
+      return "";
+    }
+    const moved = moveDownloadedInput(app, metadata.path);
+    const verLabel = metadata.version ? ` v${metadata.version}` : "";
+    const codeLabel = metadata.versionCode ? ` (versionCode ${metadata.versionCode})` : "";
+    console.log(`Successfully downloaded ${app.label}${verLabel}${codeLabel} from ${sourceLabel}: ${moved}`);
+    return moved;
+  } catch (err) {
+    console.error(`Error parsing ${sourceLabel} download output: ${err.message}`);
+    return "";
   }
 }
 

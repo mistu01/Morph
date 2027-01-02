@@ -504,6 +504,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     variant: dict | None = None
+    downloaded_nearby_path: Path | None = None
     if not args.skip_catalog_check:
         print(f"Querying APKPure tapi API for {args.package_name}...", file=sys.stderr)
         tapi_variants = fetch_tapi_variants(args.package_name, args.abis)
@@ -533,6 +534,21 @@ def main() -> int:
             if variant is None:
                 requested = int(args.version_code)
                 nearby = [v for v in variants if 0 < abs(int(v["code"]) - requested) <= 10_000]
+                if args.version:
+                    # Skip nearby variants whose catalog filename declares a different version.
+                    filtered_nearby = []
+                    for v in nearby:
+                        fn_match = re.search(r"[?&]_fn=([^&]+)", v.get("url", ""))
+                        if fn_match:
+                            try:
+                                fn_decoded = decode_token(urllib.parse.unquote(fn_match.group(1)))
+                                ver_match = re.search(r"_v([0-9][A-Za-z0-9._-]+)_apkpure", fn_decoded)
+                                if ver_match and ver_match.group(1) != args.version:
+                                    continue
+                            except Exception:
+                                pass
+                        filtered_nearby.append(v)
+                    nearby = filtered_nearby
                 if args.allow_nearby_codes and args.expect_abi and nearby:
                     # APKPure republishes Play bundles with its own delivery
                     # codes, so the patches' exact code may be absent while the
@@ -556,6 +572,7 @@ def main() -> int:
                         abis = bundle_abis_from_file(path)
                         if args.expect_abi in abis:
                             variant = candidate
+                            downloaded_nearby_path = path
                             print(
                                 f"{args.app_name}: delivery code {candidate['code']} "
                                 f"ships {', '.join(sorted(abis))}; taking it.",
@@ -594,7 +611,11 @@ def main() -> int:
         file=sys.stderr,
     )
     try:
-        path = download_exact(variant, args.package_name, out_dir, int(variant["code"]))
+        path = (
+            downloaded_nearby_path
+            if downloaded_nearby_path is not None and downloaded_nearby_path.exists()
+            else download_exact(variant, args.package_name, out_dir, int(variant["code"]))
+        )
     except Exception as error:  # noqa: BLE001
         print(f"{args.app_name}: download failed: {error}", file=sys.stderr)
         return 3
