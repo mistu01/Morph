@@ -572,26 +572,26 @@ async function build() {
       if (downloadProc.status === 0 && existsSync(app.input)) {
         downloadSucceeded = true;
       } else {
+        console.warn(`APKMirror download failed for ${app.label} v${version}. Trying APKPure native/catalog API${expectedVersionCode ? ` (versionCode ${expectedVersionCode})` : ""}...`);
+        const apiOutDir = join(paths.tmp, "apkpure-api", app.id);
+        rmSync(apiOutDir, { recursive: true, force: true });
+        mkdirSync(apiOutDir, { recursive: true });
+        const apiArgs = [
+          join(root, "scripts/apkpure_api_download.py"),
+          "--app-name", app.apkpureName || app.label,
+          "--package-name", app.packageName,
+          "--out-dir", apiOutDir,
+          "--version", version,
+          "--expect-abi", arch,
+          "--expect-arch", arch,
+        ];
         if (expectedVersionCode) {
-          console.warn(`APKMirror download failed for ${app.label} v${version}. Trying APKPure catalog API (versionCode ${expectedVersionCode})...`);
-          const apiOutDir = join(paths.tmp, "apkpure-api", app.id);
-          rmSync(apiOutDir, { recursive: true, force: true });
-          mkdirSync(apiOutDir, { recursive: true });
-          const downloadedPath = runPythonJsonDownloader(app, "APKPure catalog API", [
-            join(root, "scripts/apkpure_api_download.py"),
-            "--app-name", app.apkpureName || app.label,
-            "--package-name", app.packageName,
-            "--out-dir", apiOutDir,
-            "--version", version,
-            "--version-code", expectedVersionCode,
-            "--allow-nearby-codes",
-            "--expect-abi", arch,
-            "--expect-arch", arch,
-          ]);
-          if (downloadedPath) {
-            actualInputPath = downloadedPath;
-            downloadSucceeded = true;
-          }
+          apiArgs.push("--version-code", expectedVersionCode, "--allow-nearby-codes");
+        }
+        const apiDownloadedPath = runPythonJsonDownloader(app, "APKPure API", apiArgs);
+        if (apiDownloadedPath) {
+          actualInputPath = apiDownloadedPath;
+          downloadSucceeded = true;
         }
 
         if (!downloadSucceeded) {

@@ -197,11 +197,45 @@ def catalog_variants(body: str) -> list[dict]:
     return variants
 
 
-def pick_variant(variants: list[dict], version_code: str) -> dict | None:
-    for variant in variants:
-        if variant["code"] == version_code:
-            return variant
-    return None
+def catalog_variant_version(variant: dict) -> str:
+    fn_match = re.search(r"[?&]_fn=([^&]+)", variant.get("url", ""))
+    if not fn_match:
+        return ""
+    try:
+        fn_decoded = decode_token(urllib.parse.unquote(fn_match.group(1)))
+    except Exception:  # noqa: BLE001
+        return ""
+    ver_match = re.search(r"_v([0-9][A-Za-z0-9._-]+)_apkpure", fn_decoded)
+    return ver_match.group(1) if ver_match else ""
+
+
+def pick_variant(
+    variants: list[dict],
+    version_code: str,
+    version: str = "",
+    expect_abi: str = "",
+) -> dict | None:
+    if version_code:
+        for variant in variants:
+            if variant["code"] == version_code:
+                return variant
+        return None
+
+    if not version:
+        return None
+
+    target = version.strip().lower()
+    matches = [
+        v for v in variants
+        if (v.get("version") or catalog_variant_version(v)).strip().lower() == target
+    ]
+    if not matches:
+        return None
+    if expect_abi:
+        abi_matches = [v for v in matches if expect_abi in (v.get("abis") or [])]
+        if abi_matches:
+            return abi_matches[0]
+    return matches[0]
 
 
 def fetch_range(url: str, user_agent: str, start: str) -> bytes:
@@ -471,7 +505,7 @@ def main() -> int:
     parser.add_argument("--package-name", required=True)
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--version", default="")
-    parser.add_argument("--version-code", required=True, help="exact variant version code to download")
+    parser.add_argument("--version-code", default="", help="exact variant version code to download")
     parser.add_argument(
         "--abis",
         default="arm64-v8a,armeabi-v7a,x86_64",
@@ -499,6 +533,8 @@ def main() -> int:
         help="download from the mirror endpoint without querying the catalog API first",
     )
     args = parser.parse_args()
+    if not args.version_code and not args.version:
+        parser.error("at least one of --version-code or --version is required")
 
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -510,15 +546,16 @@ def main() -> int:
         tapi_variants = fetch_tapi_variants(args.package_name, args.abis)
         if tapi_variants:
             print(f"APKPure tapi API returned {len(tapi_variants)} variants.", file=sys.stderr)
-            variant = pick_variant(tapi_variants, args.version_code)
+            variant = pick_variant(tapi_variants, args.version_code, args.version, args.expect_abi)
             if variant:
                 print(
-                    f"{args.app_name}: found exact variant {variant['code']} ({variant['fileType']}) in APKPure tapi API.",
+                    f"{args.app_name}: found variant {variant['code']} ({variant['fileType']}) in APKPure tapi API.",
                     file=sys.stderr,
                 )
 
         if variant is None:
             print(f"Querying APKPure catalog API for {args.package_name}...", file=sys.stderr)
+            variants: list[dict] = []
             try:
                 body = fetch_catalog(args.package_name, args.abis)
             except Exception as error:  # noqa: BLE001
@@ -530,35 +567,27 @@ def main() -> int:
             else:
                 variants = catalog_variants(body)
                 print(f"Catalog lists {len(variants)} downloadable variants.", file=sys.stderr)
-                variant = pick_variant(variants, args.version_code)
-            if variant is None:
-                requested = int(args.version_code)
-                nearby = [v for v in variants if 0 < abs(int(v["code"]) - requested) <= 10_000]
-                if args.version:
-                    # Skip nearby variants whose catalog filename declares a different version.
-                    filtered_nearby = []
-                    for v in nearby:
-                        fn_match = re.search(r"[?&]_fn=([^&]+)", v.get("url", ""))
-                        if fn_match:
-                            try:
-                                fn_decoded = decode_token(urllib.parse.unquote(fn_match.group(1)))
-                                ver_match = re.search(r"_v([0-9][A-Za-z0-9._-]+)_apkpure", fn_decoded)
-                                if ver_match and ver_match.group(1) != args.version:
-                                    continue
-                            except Exception:
-                                pass
-                        filtered_nearby.append(v)
-                    nearby = filtered_nearby
-                if args.allow_nearby_codes and args.expect_abi and nearby:
-                    # APKPure republishes Play bundles with its own delivery
-                    # codes, so the patches' exact code may be absent while the
-                    # same version's ABI variants are all there. The ABIs only
-                    # show inside each member apk, so try candidates download-
-                    # first (closest code first), check what they ship, and
-                    # delete anything that doesn't match the wanted ABI.
-                    nearby.sort(key=lambda v: int(v["code"]), reverse=True)
+                variant = pick_variant(variants, args.version_code, args.version, args.expect_abi)
+            if variant is None and variants:
+                if args.version_code:
+                    requested = int(args.version_code)
+                    candidates = [v for v in variants if 0 < abs(int(v["code"]) - requested) <= 10_000]
+                    if args.version:
+                        candidates = [
+                            v for v in candidates
+                            if not catalog_variant_version(v) or catalog_variant_version(v) == args.version
+                        ]
+                    candidates.sort(key=lambda v: int(v["code"]), reverse=True)
+                else:
+                    target = args.version.strip().lower()
+                    candidates = [
+                        v for v in variants
+                        if catalog_variant_version(v).strip().lower() == target
+                    ]
+
+                if (args.allow_nearby_codes or not args.version_code) and args.expect_abi and candidates:
                     tried: list[str] = []
-                    for candidate in nearby:
+                    for candidate in candidates:
                         print(
                             f"{args.app_name}: trying delivery code {candidate['code']} "
                             f"({candidate['fileType']}) for the {args.expect_abi} variant...",
@@ -585,20 +614,24 @@ def main() -> int:
                         except OSError:
                             pass
                     print(
-                        f"{args.app_name}: nearby delivery codes tried (want {args.expect_abi}): "
+                        f"{args.app_name}: candidate delivery codes tried (want {args.expect_abi}): "
                         + "; ".join(tried),
                         file=sys.stderr,
                     )
                 if variant is None:
                     codes = sorted({v["code"] for v in variants})
-                    sharing = [c for c in codes if c[:5] == args.version_code[:5]]
+                    sharing = [c for c in codes if args.version_code and c[:5] == args.version_code[:5]]
                     print(
-                        f"{args.app_name}: APKPure catalog has no variant with version code "
-                        f"{args.version_code}. Codes sharing its prefix: {', '.join(sharing) or 'none'}.",
+                        f"{args.app_name}: APKPure catalog has no matching variant "
+                        f"(version={args.version or 'any'}, code={args.version_code or 'any'}). "
+                        f"Codes sharing prefix: {', '.join(sharing) or 'none'}.",
                         file=sys.stderr,
                     )
                     return 2
     if variant is None:
+        if not args.version_code:
+            print(f"{args.app_name}: no downloadable variant found and no --version-code for mirror fallback.", file=sys.stderr)
+            return 2
         variant = {
             "code": args.version_code,
             "fileType": "APK",
